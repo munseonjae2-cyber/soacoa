@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>NextClick — 창 지정 자동 클릭</title>
+<style>
+:root{font-family:Inter,"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;color:#13273b;background:#eaf0f5;line-height:1.5;font-size:15px}
+*{box-sizing:border-box}
+body{margin:0;padding:28px clamp(14px,4vw,44px)}
+main{margin:auto;max-width:1110px}
+header{display:flex;align-items:start;justify-content:space-between;gap:14px;margin:0 0 19px}
+h1{font-size:clamp(23px,4vw,34px);line-height:1.15;letter-spacing:-.045em;margin:0 0 6px}
+p{margin:0;color:#425b6d;font-size:14px}.pill{padding:5px 9px;font-size:13px;border-radius:20px;background:#d2ede5;color:#125b50;white-space:nowrap}
+.panel{background:#fff;border:1px solid #cedae4;border-radius:13px;padding:15px;box-shadow:0 2px 10px #20374a0d}
+.field{display:grid;grid-template-columns:118px minmax(0,1fr) auto;gap:9px;align-items:center;margin:0 0 9px}
+.field strong,.name-label{font-weight:650;white-space:nowrap}
+input,select,button{font:inherit;min-height:37px;border-radius:7px;border:1px solid #acbdcc;color:#152c40;background:#fff;padding:6px 10px}
+button{font-weight:630;cursor:pointer;white-space:nowrap}
+button:hover:enabled{background:#e8f1f6}button:disabled,select:disabled{opacity:.53;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:3px solid #168978;outline-offset:2px}
+.primary{background:#086055;color:#fff;border-color:#086055}.primary:hover:enabled{background:#064a41}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions .spacer{flex:1}
+#offlineOptions{margin:8px 0 10px;display:flex;gap:8px;flex-wrap:wrap}
+#offlineOptions[hidden],.field[hidden],#preview[hidden],#empty[hidden],button[hidden]{display:none}
+.help{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:11px 0 8px}
+.help input{width:min(188px,100%)}.instruction{color:#40596b;font-size:14px}
+.stage{background:#17283a;border-radius:9px;min-height:clamp(245px,50vh,535px);display:grid;place-items:center;padding:10px;overflow:hidden;color:#d4e3ef;position:relative}
+canvas{display:block;max-width:100%;max-height:65vh;width:auto;height:auto;cursor:crosshair;touch-action:none}
+.bar{margin-top:11px;display:grid;grid-template-columns:1fr;gap:9px}
+#status{padding:8px 10px;border-radius:7px;background:#e9f0f5;color:#173950;min-height:40px}
+#status[data-tone="warn"]{background:#fff1d9;color:#73420b}
+#status[data-tone="good"]{background:#e2f1e8;color:#115543}
+.note{font-size:13px;color:#526779;margin:10px 1px 0}
+@media(max-width:650px){body{padding-top:18px}.field{grid-template-columns:1fr auto}.field strong{grid-column:1/-1}.pill{display:none}.stage{min-height:240px}header{margin-bottom:13px}.panel{padding:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>NextClick</h1><p id="summary">‘다음’ 버튼을 캡처해 등록하고 일치하는 위치를 확인하세요.</p></div>
+  <span class="pill" id="mode"></span>
+</header>
+<section class="panel" aria-label="버튼 등록 및 인식">
+  <label class="field" id="targetRow" hidden>
+    <strong>대상 창</strong>
+    <select id="target" aria-label="대상 창"><option value="">창을 선택하세요</option></select>
+    <button id="refresh" type="button">목록 새로고침</button>
+  </label>
+  <div class="field" id="profileRow">
+    <strong>저장 그룹</strong>
+    <input id="profile" aria-label="저장 그룹 이름" value="기본" maxlength="80">
+    <button id="applyProfile" type="button">불러오기</button>
+  </div>
+  <div id="offlineOptions" class="actions">
+    <input id="upload" type="file" accept="image/*" hidden>
+    <button id="openImage" type="button">이미지 열기</button>
+    <button id="share" type="button">공유 창 선택</button>
+    <button id="demo" type="button">예제 화면</button>
+  </div>
+  <div class="field">
+    <strong>등록 이미지</strong>
+    <select id="samples" aria-label="등록 이미지"><option value="-1">등록된 이미지 없음</option></select>
+    <button id="remove" type="button" disabled>선택 이미지 삭제</button>
+  </div>
+  <div class="help">
+    <label class="name-label" for="name">새 이미지 이름</label>
+    <input id="name" maxlength="80" placeholder="입력하지 않으면 자동 이름">
+    <span class="instruction">미리보기에서 버튼 글자와 바탕을 함께 드래그해 등록합니다.</span>
+  </div>
+  <div class="stage" id="stage">
+    <span id="empty">대상 창 미리보기</span>
+    <canvas id="preview" aria-label="미리보기와 버튼 등록 영역" hidden></canvas>
+  </div>
+  <div class="bar">
+    <div class="actions">
+      <button id="capture" type="button">창 캡처</button>
+      <button id="test" type="button">인식 확인</button>
+      <button id="run" type="button" class="primary" hidden>자동 클릭</button>
+      <button id="stop" type="button" hidden>중지</button>
+      <span class="spacer"></span>
+      <span class="instruction" id="hint"></span>
+    </div>
+    <div id="status" role="status" aria-live="polite">시작하는 중입니다.</div>
+  </div>
+</section>
+<p class="note" id="note"></p>
+</main>
+<video id="sourceVideo" muted playsinline hidden></video>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const canvas = byId("preview"), view = canvas.getContext("2d", {alpha:false});
+const keys = /^#[0-9a-f]{64}$/;
+let token = keys.test(location.hash) ? location.hash.slice(1) : "";
+const localOrigin = location.protocol === "http:" && location.hostname === "127.0.0.1";
+if (localOrigin) {
+  try {
+    if (token) {
+      sessionStorage.setItem("nextclick-key", token);
+      history.replaceState(null, "", location.pathname);
+    } else {
+      token = sessionStorage.getItem("nextclick-key") || "";
+    }
+  } catch (_) {}
+}
+const connected = localOrigin && keys.test("#" + token);
+let target = false, active = "기본", samples = [], sheet = null, revision = -1;
+let mark = null, drag = null, mouse = null, busy = false, stream = null;
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+function status(text, tone = "") {
+  byId("status").textContent = text;
+  byId("status").dataset.tone = tone;
+}
+function update() {
+  for (const id of ["target","refresh","profile","applyProfile","openImage","share","demo","name"])
+    byId(id).disabled = busy;
+  byId("samples").disabled = busy || !samples.length;
+  byId("remove").disabled = busy || +byId("samples").value < 0;
+  byId("capture").disabled = busy || (connected ? !target : !stream);
+  byId("test").disabled = busy || !samples.length || (connected ? !target : !sheet);
+  byId("run").disabled = busy || !target || !samples.length;
+  byId("stop").disabled = !busy;
+}
+function setSamples(names, reset = false) {
+  const select = byId("samples"), old = reset ? -1 : +select.value;
+  select.replaceChildren(new Option(names.length ? "전체 이미지" : "등록된 이미지 없음", "-1"));
+  names.forEach((name, index) => select.add(new Option(name, String(index))));
+  select.value = old >= 0 && old < names.length ? String(old) : "-1";
+  update();
+}
+function setSheet(image) {
+  if (sheet && typeof sheet.close === "function") sheet.close();
+  sheet = image;
+  canvas.hidden = !sheet;
+  byId("empty").hidden = !!sheet;
+  if (sheet) {
+    canvas.width = sheet.width;
+    canvas.height = sheet.height;
+    draw();
+  }
+  update();
+}
+function draw() {
+  if (!sheet) return;
+  view.drawImage(sheet, 0, 0);
+  const selection = drag && mouse ? area(drag, mouse) : mark;
+  if (selection && selection[2] && selection[3]) {
+    view.strokeStyle = "#052f26";
+    view.lineWidth = Math.max(4, canvas.width / 210);
+    view.strokeRect(...selection);
+    view.strokeStyle = "#45f4a1";
+    view.lineWidth = Math.max(2, canvas.width / 550);
+    view.strokeRect(...selection);
+  }
+}
+function coordinates(event) {
+  const box = canvas.getBoundingClientRect();
+  return [
+    Math.max(0, Math.min(canvas.width, (event.clientX - box.left) * canvas.width / box.width)),
+    Math.max(0, Math.min(canvas.height, (event.clientY - box.top) * canvas.height / box.height))
+  ];
+}
+function area(a,b) {
+  const x = Math.floor(Math.min(a[0], b[0])), y = Math.floor(Math.min(a[1], b[1]));
+  return [x, y, Math.ceil(Math.max(a[0], b[0])) - x, Math.ceil(Math.max(a[1], b[1])) - y];
+}
+function validSize(w,h) { return w >= 16 && h >= 12 && w <= 420 && h <= 220; }
+canvas.addEventListener("pointerdown", event => {
+  if (busy || !sheet || event.button !== 0) return;
+  drag = mouse = coordinates(event);
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", event => {
+  if (!drag) return;
+  mouse = coordinates(event);
+  draw();
+});
+canvas.addEventListener("pointercancel", () => { drag = mouse = null; draw(); });
+canvas.addEventListener("pointerup", async event => {
+  if (!drag) return;
+  const box = area(drag, coordinates(event));
+  drag = mouse = null;
+  if (busy || !validSize(box[2],box[3])) {
+    draw();
+    if (!busy) status("글자나 아이콘을 포함한 16×12 ~ 420×220 픽셀 영역을 선택하세요.", "warn");
+    return;
+  }
+  const name = byId("name").value.trim();
+  await task(async () => {
+    if (connected) {
+      const params = new URLSearchParams({rev:revision,x:box[0],y:box[1],w:box[2],h:box[3]});
+      const state = await api("/api/learn?" + params, "POST", name);
+      await display(state);
+      if (!state.warn) byId("name").value = "";
+    } else {
+      await registerOffline(box, name);
+    }
+  });
+});
+
+async function api(path, method = "GET", body) {
+  let r;
+  try {
+    r = await fetch(path, {method, body, headers:{"X-NextClick-Key":token}, cache:"no-store"});
+  } catch (_) {
+    throw new Error("연결이 끊겼습니다. 실행 파일에서 ‘브라우저로 열기’를 다시 누르세요.");
+  }
+  if (!r.ok) {
+    const error = await r.json().catch(() => ({}));
+    throw new Error(error.message || "Windows 프로그램에 연결하지 못했습니다.");
+  }
+  return path.startsWith("/api/preview") ? await r.blob() : await r.json();
+}
+async function display(state, reset = false) {
+  if (state.busy) return;
+  target = !!state.target;
+  samples = state.samples;
+  setSamples(samples, reset);
+  mark = state.box[2] ? state.box : null;
+  if (state.image && (revision !== state.rev || !sheet)) {
+    const bitmap = await createImageBitmap(await api("/api/preview?rev=" + state.rev));
+    setSheet(bitmap);
+  } else if (!state.image && sheet) {
+    setSheet(null);
+  } else {
+    draw();
+  }
+  revision = state.rev;
+  status(state.message, state.warn ? "warn" : mark ? "good" : "");
+}
+async function refresh() {
+  const data = await api("/api/windows");
+  const select = byId("target");
+  const empty = new Option("창을 선택하세요", "");
+  empty.disabled = true;
+  select.replaceChildren(empty);
+  data.windows.forEach((title,i) => select.add(new Option(title, String(i))));
+  select.value = data.selected >= 0 ? String(data.selected) : "";
+  await display(await api("/api/state"), true);
+}
+async function task(action) {
+  if (busy) return;
+  busy = true; update();
+  try { await action(); }
+  catch (error) { status(error.message || "작업을 완료하지 못했습니다.", "warn"); }
+  finally { busy = false; update(); }
+}
+async function remoteJob(path, message) {
+  await task(async () => {
+    status(message);
+    const index = +byId("samples").value;
+    const query = index >= 0 ? "?index=" + index : "";
+    let state = await api("/api/" + path + query, "POST");
+    while (state.busy) {
+      await pause(200);
+      state = await api("/api/state");
+    }
+    await display(state);
+  });
+}
+
+const storageKey = "nextclick.html.samples.v3";
+let catalog = [];
+function restoreCatalog() {
+  try { catalog = JSON.parse(localStorage.getItem(storageKey) || "[]"); }
+  catch (_) { throw new Error("저장된 이미지를 읽을 수 없습니다. 브라우저의 파일 저장 권한을 확인하세요."); }
+  if (!Array.isArray(catalog)) throw new Error("저장된 이미지 형식을 읽을 수 없습니다.");
+}
+function saveCatalog(next) {
+  try { localStorage.setItem(storageKey, JSON.stringify(next)); }
+  catch (_) { throw new Error("이미지를 저장하지 못했습니다. 브라우저 저장 공간이나 권한을 확인하세요."); }
+  catalog = next;
+}
+function profile() {
+  active = byId("profile").value.trim() || "기본";
+  byId("profile").value = active;
+  mark = null;
+  samples = catalog.filter(item => item.group === active);
+  setSamples(samples.map(item => item.name), true);
+  draw();
+  status(samples.length ? active + " 그룹의 이미지 " + samples.length + "개를 불러왔습니다." :
+      "이미지를 열거나 공유 창을 캡처해 버튼을 등록하세요.");
+}
+function working(width, height) {
+  if (width < 1 || height < 1 || width * height > 36000000)
+    throw new Error("미리보기 이미지의 크기를 줄여 주세요.");
+  const image = document.createElement("canvas");
+  image.width = width;
+  image.height = height;
+  return image;
+}
+function pixels(image, box = [0,0,image.width,image.height]) {
+  let source = image;
+  if (!image.getContext) {
+    source = working(image.width, image.height);
+    source.getContext("2d", {willReadFrequently:true,alpha:false}).drawImage(image,0,0);
+  }
+  const data = source.getContext("2d", {willReadFrequently:true,alpha:false}).getImageData(...box).data;
+  return new Uint32Array(data.buffer,data.byteOffset,data.byteLength / 4);
+}
+function equalPart(a, from, b, offset, n) {
+  for (let i = 0; i < n; i++) if (a[from + i] !== b[offset + i]) return false;
+  return true;
+}
+function buildReference(data, w, h) {
+  if (!validSize(w,h)) return null;
+  const anchors = [];
+  for (let k = 0; k < 2; k++) {
+    let best = null, maxScore = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x <= w - 8; x += 2) {
+      const i = y*w+x, prev = anchors[0];
+      if (prev && (Math.abs(x-prev[0])<8 && Math.abs(y-prev[1])<5 ||
+                   equalPart(data,i,data,prev[1]*w+prev[0],8))) continue;
+      const lo=[255,255,255], hi=[0,0,0]; let turns=0;
+      for (let c=0;c<8;c++) {
+        const color=data[i+c];
+        if(c && color!==data[i+c-1]) turns++;
+        for(let b=0;b<3;b++){
+          const channel=(color>>(8*b))&255;
+          lo[b]=Math.min(lo[b],channel); hi[b]=Math.max(hi[b],channel);
+        }
+      }
+      const contrast=hi[0]+hi[1]+hi[2]-lo[0]-lo[1]-lo[2], score=contrast+16*turns;
+      if(turns>=2 && contrast>=72 && score>=maxScore) { maxScore=score; best=[x,y]; }
+    }
+    if(!best) return null;
+    anchors.push(best);
+  }
+  return {data,w,h,anchors};
+}
+function findOne(frame, fw, fh, ref) {
+  const {data,w,h,anchors} = ref;
+  if(w>fw || h>fh) return null;
+  const [a,b] = anchors, ai=a[1]*w+a[0], bi=b[1]*w+b[0];
+  let found = null;
+  for(let y=0;y<=fh-h;y++) {
+    const rowA=(y+a[1])*fw+a[0], rowB=(y+b[1])*fw+b[0];
+    for(let x=0;x<=fw-w;x++) {
+      if(frame[rowA+x]!==data[ai] || frame[rowB+x]!==data[bi] ||
+         !equalPart(frame,rowA+x,data,ai,8) || !equalPart(frame,rowB+x,data,bi,8)) continue;
+      let row=0;
+      while(row<h && equalPart(frame,(y+row)*fw+x,data,row*w,w)) row++;
+      if(row<h) continue;
+      if(found) return false;
+      found=[x,y,w,h];
+    }
+  }
+  return found;
+}
+function samePlace(a,b) {
+  const w=Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]);
+  const h=Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]);
+  return w>0 && h>0 && 2*w*h>=Math.min(a[2]*a[3],b[2]*b[3]) &&
+    Math.abs(a[0]+Math.floor(a[2]/2)-b[0]-Math.floor(b[2]/2))<=Math.max(4,Math.floor(Math.min(a[2],b[2])/4)) &&
+    Math.abs(a[1]+Math.floor(a[3]/2)-b[1]-Math.floor(b[3]/2))<=Math.max(4,Math.floor(Math.min(a[3],b[3])/4));
+}
+async function imageFrom(url) {
+  const image = new Image();
+  image.src = url;
+  await image.decode();
+  const output = working(image.naturalWidth, image.naturalHeight);
+  output.getContext("2d", {willReadFrequently:true,alpha:false}).drawImage(image,0,0);
+  return output;
+}
+async function compareOffline() {
+  const index = +byId("samples").value;
+  const refs = index >= 0 ? [samples[index]] : samples;
+  const scene = pixels(sheet), matches = [];
+  for (const item of refs) {
+    const sample = await imageFrom(item.png);
+    const ref = buildReference(pixels(sample),sample.width,sample.height);
+    if (!ref) continue;
+    const match = findOne(scene,sheet.width,sheet.height,ref);
+    if (match === false || (match && matches.some(other => !samePlace(other,match)))) {
+      mark = null; draw();
+      status("여러 위치에서 일치했습니다. 이미지 하나를 선택하세요.", "warn");
+      return;
+    }
+    if (match) matches.push(match);
+  }
+  mark = matches.reduce((a,b) => !a || b[2]*b[3]>a[2]*a[3] ? b : a, null);
+  draw();
+  status(mark ? "버튼을 찾았습니다. 녹색 테두리로 위치를 확인하세요." :
+      "등록 이미지와 일치하는 위치를 찾지 못했습니다.", mark ? "good" : "warn");
+}
+async function registerOffline(box, name) {
+  const [x,y,w,h] = box;
+  const reference = working(w,h);
+  reference.getContext("2d", {willReadFrequently:true,alpha:false}).drawImage(sheet,x,y,w,h,0,0,w,h);
+  if (!buildReference(pixels(reference),w,h))
+    throw new Error("글자나 아이콘에 경계가 생기도록 영역을 다시 선택하세요.");
+  const png = reference.toDataURL("image/png");
+  if (samples.some(item => item.png === png)) throw new Error("같은 이미지가 이미 등록되어 있습니다.");
+  const next = [...catalog,{group:active,name:name || "다음 " + (samples.length+1),png}];
+  saveCatalog(next);
+  samples = catalog.filter(item => item.group === active);
+  setSamples(samples.map(item => item.name),true);
+  byId("name").value = "";
+  mark = box; draw();
+  status("버튼 이미지를 등록했습니다.", "good");
+}
+async function shareWindow() {
+  if (!navigator.mediaDevices?.getDisplayMedia) throw new Error("이 환경에서는 화면 공유를 열 수 없습니다. 이미지 열기를 사용하세요.");
+  const next = await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+  if (stream) stream.getTracks().forEach(track => track.stop());
+  stream = next;
+  byId("sourceVideo").srcObject = stream;
+  await byId("sourceVideo").play();
+  next.getVideoTracks()[0].addEventListener("ended", () => {
+    if (stream === next) { stream = null; update(); status("화면 공유를 종료했습니다."); }
+  });
+  status("공유 창을 선택했습니다. 창 캡처를 눌러 버튼을 등록하세요.", "good");
+}
+function demo() {
+  const image = working(760,420);
+  const paint = image.getContext("2d", {willReadFrequently:true,alpha:false});
+  paint.fillStyle = "#edf3f8"; paint.fillRect(0,0,760,420);
+  paint.fillStyle = "#fff"; paint.fillRect(34,29,692,362);
+  paint.fillStyle = "#1b354d"; paint.font = "bold 26px sans-serif"; paint.fillText("버튼 등록 예제",64,98);
+  paint.fillStyle = "#587086"; paint.font = "18px sans-serif"; paint.fillText("오른쪽 아래 버튼을 드래그해 등록하세요.",64,147);
+  paint.fillStyle = "#e2ebf1"; paint.fillRect(64,216,622,4);
+  paint.fillStyle = "#086055"; paint.fillRect(546,286,139,61);
+  paint.fillStyle = "#fff"; paint.font = "bold 24px sans-serif"; paint.fillText("다음  →",573,325);
+  mark = null; setSheet(image);
+  status("예제 화면을 열었습니다. 버튼 영역을 드래그해 등록하세요.");
+}
+
+byId("samples").addEventListener("change", update);
+byId("remove").onclick = () => task(async () => {
+  const index = +byId("samples").value;
+  if (index < 0 || !confirm("선택한 등록 이미지를 삭제할까요?")) return;
+  if (connected) {
+    await display(await api("/api/delete?index=" + index,"POST"),true);
+  } else {
+    const selected = samples[index];
+    saveCatalog(catalog.filter(item => item !== selected));
+    profile(); status("선택한 이미지를 삭제했습니다.");
+  }
+});
+if (connected) {
+  byId("mode").textContent = "Windows 연결";
+  byId("summary").textContent = "선택한 창의 버튼을 등록하고 위치가 일치하면 한 번 클릭합니다.";
+  byId("targetRow").hidden = false; byId("profileRow").hidden = true;
+  byId("offlineOptions").hidden = true; byId("run").hidden = byId("stop").hidden = false;
+  byId("hint").textContent = "Ctrl+Alt+F9로 중지";
+  byId("note").textContent = "최소화한 창은 먼저 복원하세요. 백그라운드 캡처와 클릭 지원은 대상 앱에 따라 달라집니다.";
+  byId("refresh").onclick = () => task(refresh);
+  byId("target").onchange = () => task(async () =>
+    display(await api("/api/target?index="+ byId("target").value,"POST"),true));
+  byId("capture").onclick = () => remoteJob("capture","대상 창을 캡처하는 중입니다.");
+  byId("test").onclick = () => remoteJob("test","등록 이미지의 위치를 확인하는 중입니다.");
+  byId("run").onclick = () => remoteJob("click","최대 20초 동안 버튼을 찾습니다.");
+  byId("stop").onclick = () => api("/api/stop","POST").catch(error => status(error.message,"warn"));
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && busy) byId("stop").click();
+  });
+  task(refresh);
+} else {
+  byId("mode").textContent = "HTML 단독";
+  byId("capture").textContent = "공유 창 캡처";
+  byId("note").textContent = "Windows 창을 자동 클릭하려면 NextClick.exe의 ‘브라우저로 열기’에서 시작하세요.";
+  byId("applyProfile").onclick = () => task(async () => { restoreCatalog(); profile(); });
+  byId("openImage").onclick = () => byId("upload").click();
+  byId("upload").onchange = () => task(async () => {
+    const file = byId("upload").files[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    try {
+      const image = await imageFrom(url);
+      mark=null; setSheet(image); status("이미지를 열었습니다.");
+    } finally { URL.revokeObjectURL(url); byId("upload").value=""; }
+  });
+  byId("share").onclick = () => task(shareWindow);
+  byId("demo").onclick = () => demo();
+  byId("capture").onclick = () => task(async () => {
+    const video = byId("sourceVideo");
+    const image = working(video.videoWidth,video.videoHeight);
+    image.getContext("2d", {willReadFrequently:true,alpha:false}).drawImage(video,0,0);
+    mark=null; setSheet(image); status("공유 창을 캡처했습니다.");
+  });
+  byId("test").onclick = () => task(compareOffline);
+  try { restoreCatalog(); profile(); }
+  catch (error) { status(error.message,"warn"); }
+}
+update();
+</script>
+</body>
+</html>
