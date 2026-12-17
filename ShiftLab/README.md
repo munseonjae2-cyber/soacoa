@@ -2,7 +2,17 @@
 
 두 시점의 스펙트럼으로 잔류 신호 후보를 추정하고 그중 선택한 신호만 빼는 연구용 프로그램입니다. 시료별로 순물질 스펙트럼이나 구조식이 필요하지 않습니다. 식별이 불확실한 신호는 보류합니다. 반응 후에 남은 신호에는 생성물, 부산물, 용매, 제거하지 못한 원물질과 오차가 함께 있을 수 있습니다.
 
-## 실행
+## Windows 단일 실행 파일
+
+[**ShiftLab-1.1-Windows-x64.exe**](https://github.com/munseonjae2-cyber/soacoa/releases/download/shiftlab-v1.1-win64/ShiftLab-1.1-Windows-x64.exe) · 58.8 MiB · [릴리스](https://github.com/munseonjae2-cyber/soacoa/releases/tag/shiftlab-v1.1-win64) · [SHA-256](https://github.com/munseonjae2-cyber/soacoa/releases/download/shiftlab-v1.1-win64/ShiftLab-1.1-Windows-x64.exe.sha256)
+
+1. Windows 10/11 x64에서 위 EXE 하나만 내려받아 실행하세요. Python 설치와 패키지 다운로드가 필요 없습니다. 시작할 때 임시 폴더에 구성 파일을 풀기 때문에 잠시 걸릴 수 있습니다.
+2. 실행 창을 유지하고 자동으로 열린 브라우저에서 **중첩 예제**를 눌러 보세요. 브라우저가 열리지 않으면 실행 창에 표시된 `http://127.0.0.1` 주소를 포트 번호까지 복사해 여세요.
+3. 결과를 내보낸 다음 실행 창에서 **Ctrl+C**를 눌러 종료하세요.
+
+이 배포본에는 코드 서명이 없습니다. 필요하면 PowerShell에서 `Get-FileHash .\ShiftLab-1.1-Windows-x64.exe -Algorithm SHA256` 결과를 위 체크섬과 비교하세요. 기관 PC에서는 내부 소프트웨어 사용 규정을 따르세요.
+
+## Python 소스 버전 실행
 
 - Windows 10/11에서는 64비트 Python 3.11~3.13을 권장합니다. https://www.python.org/downloads/windows/ 에서 설치할 때 Python 실행 경로를 PATH에 추가하세요.
 - ZIP 전체를 쓰기 가능한 폴더에 압축 해제하고 Start_Windows.bat를 더블클릭하세요. 처음에는 로컬 가상환경과 패키지를 설치하므로 인터넷이 필요합니다. 설치가 끝나면 오프라인으로 사용할 수 있습니다.
