@@ -1,0 +1,386 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ShiftLab 1.1 · 반응 전후 NMR 분석</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#17263e;--mut:#596b84;--line:#dce3ed;--blue:#2856d6;--teal:#008375;--amber:#ae5d13}body{margin:0;background:#f3f6fa;color:var(--ink);font:14px/1.5 "Pretendard","Segoe UI","Malgun Gothic","Noto Sans CJK KR",sans-serif;letter-spacing:-.23px}button,input,select{font:inherit;color:inherit;min-width:0}button,summary,select,input[type=checkbox]{cursor:pointer}button{border:1px solid #d9e0eb;background:white;border-radius:8px;padding:7px 12px;font-weight:600;transition:.14s}button:hover{border-color:#8da4dd;color:#1b4bc6;background:#f1f6ff}button:disabled{opacity:.44;pointer-events:none}button:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:1px}b,strong{font-weight:700}h1,h2,h3,p{margin:0}h1{font-size:23px;letter-spacing:-.9px}h2{font-size:16px;letter-spacing:-.5px}h3{font-size:14px}small,.sm{font-size:12px;color:var(--mut)}.mut{color:var(--mut)}.row,.brand,.flex{display:flex;align-items:center;gap:9px}.row{justify-content:space-between}.flex{flex-wrap:wrap}.sp{flex:1}.pill{background:#ebf0fa;color:#4d638a;padding:4px 9px;border-radius:6px;font-size:12px;line-height:1.5;font-weight:600;white-space:nowrap}.teal{color:#006e60;background:#def5ef}.amber{color:#99510c;background:#fff0d9}.blue{color:#244fc3;background:#e9efff}.btn{background:var(--blue);border-color:var(--blue);color:white}.btn:hover{background:#2048b8;color:white}.ghost{border:0;color:var(--blue);background:transparent;padding:5px 6px}.safe{font-size:12px;color:#35645c;display:inline-flex;gap:6px;align-items:center}.safe:before{content:'';width:7px;height:7px;border-radius:50%;background:var(--teal)}
+header{background:white;border-bottom:1px solid var(--line)}header>div,main{max-width:1600px;padding:0 32px;margin:auto}header>div{height:65px}.brand{font-size:21px;font-weight:750;letter-spacing:-.75px}.brand small{border-left:1px solid var(--line);margin-left:8px;padding-left:17px;font-size:13px;font-weight:500;letter-spacing:0}main{padding-bottom:40px}.title{margin:23px 0 19px}.title p{margin-top:3px;font-size:13px}.layout{display:grid;grid-template-columns:285px minmax(0,1fr);gap:18px;align-items:start}.box{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 4px #334a7604;min-width:0}.pad{padding:18px}.gap{display:grid;gap:15px;min-width:0}.drop{display:block;width:100%;background:#fafbfe;border:1px dashed #c2cee1;border-radius:10px;text-align:left;margin-top:12px;padding:13px 12px}.drop .row{gap:4px}.drop span.name{display:block;font-weight:500;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#627590;margin:6px 0 0 1px}.drop b:before,.dot{content:'';display:inline-block;width:9px;height:9px;margin-right:7px;border-radius:50%;background:var(--series)}.drop label{font-size:18px;line-height:18px;color:var(--blue)}.drop.ready{background:#f8faff;border:1px solid #cbd8ec}.drop.over{background:#e3eaff}.hint{font-size:12px;line-height:1.65;color:var(--mut);margin-top:10px}hr{border:0;border-top:1px solid #e6ebf3;margin:15px 0}input:not([type=checkbox],[type=file],[type=range]),select{width:100%;height:33px;background:#fff;border:1px solid #ccd6e4;border-radius:6px;padding:4px 7px;font-size:13px}input[type=checkbox]{accent-color:var(--blue);margin:0;vertical-align:middle;width:15px;height:15px}label{font-size:13px}label .mut{font-size:12px}.fields{display:grid;gap:11px;margin-top:12px}.fields label{display:grid;gap:5px}.fields .check{display:flex;align-items:center;gap:7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}summary{color:#445978;font-size:13px;font-weight:600}
+#run{width:100%;margin-top:16px;padding:11px}.tabs{background:#edf1f7;display:inline-flex;border-radius:8px;padding:3px;gap:2px}.tabs button{border:0;background:none;font-weight:550;padding:5px 10px;color:#677893;font-size:13px;border-radius:6px}.tabs .active{background:white;color:#224fc9;box-shadow:0 1px 4px #26365022}.bar{padding:15px 19px;border-bottom:1px solid #e6ebf3;flex-wrap:wrap}.tools{padding:12px 18px 2px}.tools button,.mini{font-size:12px;padding:5px 9px}.legend{gap:14px}.legend button{font-size:12px;background:none;border:0;padding:3px 0}.legend button:before{display:inline-block;content:'';width:16px;height:3px;background:var(--series);margin-right:5px;vertical-align:middle;border-radius:3px}.legend button.off{opacity:.36;text-decoration:line-through}#plot{height:355px;position:relative;user-select:none;touch-action:none;margin:3px 9px 0}#plot svg{width:100%;height:100%;cursor:crosshair;display:block}.empty{text-align:center;display:grid;place-content:center;gap:9px;min-height:225px;color:var(--mut);font-size:13px}.empty b{font-size:17px;color:#364f70}.empty svg{margin:auto}.empty button{justify-self:center;margin-top:6px}#plot .empty{height:100%}#plot .empty svg{width:94px;height:51px;cursor:auto}.bottom{padding:10px 20px;background:#f9fbfe;border-radius:0 0 14px 14px;border-top:1px solid #e7edf4;color:var(--mut);font-size:12px;flex-wrap:wrap}.nums{font-variant-numeric:tabular-nums}#summary{display:grid;grid-template-columns:repeat(4,1fr);padding:15px 0}#summary>div{padding:0 19px}#summary>div+div{border-left:1px solid var(--line)}#summary b{font-size:22px;line-height:1.18;display:block;margin-top:4px;letter-spacing:-.6px}#summary span{color:var(--mut);font-size:12px}.note{font-size:12px;line-height:1.7;color:#685324;background:#fff8e9;padding:8px 14px;border-radius:8px;border:1px solid #f2e4c3}#notes:empty,#groups:empty,.gone,[hidden]{display:none!important}#groups{display:flex;flex-wrap:wrap;gap:8px;padding:11px 16px;background:#fafbfe;border-bottom:1px solid var(--line)}#groups label{display:inline-flex;gap:7px;align-items:center;background:white;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-size:12px}#groups input[type=number]{width:64px;height:25px;font-size:12px}.scroll{overflow:auto;max-height:385px;border-radius:0 0 14px 14px}.scroll table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;white-space:nowrap;font-variant-numeric:tabular-nums}.scroll td,.scroll th{padding:10px 11px;text-align:right;border-bottom:1px solid #e9edf4}.scroll td:first-child,.scroll th:first-child,.scroll td:last-child,.scroll th:last-child{text-align:left}.scroll th{position:sticky;top:0;background:#f6f8fc;font-weight:600;color:#566b85;z-index:1}.scroll tr:hover,.sel{background:#f0f5ff}.scroll tr{cursor:pointer}.scroll .pill{font-size:11px;padding:3px 7px}.scroll td button{border:0;background:transparent;padding:1px 4px;color:#2154cb}.filt{width:117px}.filt select{height:30px;font-size:12px}.modal{border:1px solid #c5d0de;color:var(--ink);border-radius:15px;padding:22px;width:min(94vw,620px);max-height:90vh;box-shadow:0 16px 70px #16285524}.modal::backdrop{background:#12254166}.modal p{margin:10px 0;font-size:13px;line-height:1.7}.modal .row+div{margin-top:12px}.modal h3{margin-top:18px}.modal .row h3{margin-top:0}#dig{width:min(96vw,1120px)}#scan{width:100%;max-height:54vh;object-fit:fill;border:1px solid var(--line);cursor:crosshair}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);color:white;background:#182e51;border-radius:10px;padding:12px 19px;box-shadow:0 5px 15px #0002;z-index:80;max-width:90vw;font-size:14px}.formline{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.formline label{max-width:120px}.formline input{display:block}.formline button{font-size:13px}#groups input:disabled{opacity:.5}#editing{margin:12px 0;background:#f2f6fe;border:1px solid #dfe7f7;border-radius:8px;padding:11px;font-size:13px}#footer{padding:0 4px;color:#657894;font-size:12px}
+@media(max-width:1060px){main,header>div{padding-left:15px;padding-right:15px}.layout{grid-template-columns:244px minmax(0,1fr);gap:12px}.pad{padding:14px}.tools{flex-wrap:wrap}.bar{padding:12px}.legend{gap:10px}#summary>div{padding:0 10px}#summary b{font-size:19px}.brand small{display:none}}
+@media(max-width:790px){.layout{display:flex;flex-direction:column}.layout>div{width:100%}.safe{display:none}.title{flex-wrap:wrap;margin:14px 0}h1{font-size:20px}.title p{font-size:12px}.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.drop{padding:9px}.drop b{font-size:12px}#summary{grid-template-columns:1fr 1fr;gap:12px}#summary>div:nth-child(3){border:0}#plot{height:295px}.tabs button{padding:4px 6px;font-size:12px}.legend{gap:6px}.bar h2{font-size:15px}main{padding:0 10px 25px}.gap{gap:10px}.pad{padding:12px}.bottom{gap:4px}.brand{font-size:18px}header>div{height:57px}.fields{margin-top:8px}.legend button{font-size:11px}.tools{padding:8px 12px}}
+@media print{body{background:white}header,aside,.title button,button:not(.active),.filt,.note:empty,.inputs,#footer,#groups input{display:none!important}main{padding:0}.layout{display:block}.box{box-shadow:none;break-inside:avoid}.scroll{max-height:none;overflow:visible}.scroll td,.scroll th{font-size:9px;padding:5px 4px}.legend button{display:block!important}.scroll th{position:static}.box:last-of-type{break-inside:auto}#plot{height:auto;aspect-ratio:2.5}#plot svg{height:auto}}
+
+#overlap{background:linear-gradient(105deg,#f3fbf9,#f9fcff);border-color:#c8e4df;padding:14px 18px}
+#overlap .row{flex-wrap:wrap}#overlap h2{font-size:15px}
+#overlap input[type=checkbox]{accent-color:var(--teal)}
+#overlap .tabs{background:#daeae9}#overlap .active{color:var(--teal)}
+#segments{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#segments:empty,#detail:empty{display:none}
+#segments button{font-size:12px;color:#35645c;background:white;border-color:#c6ded9;padding:5px 9px}
+#segments .current{box-shadow:0 0 0 1px #008375 inset;background:#ddf5f0}
+#segments .inactive{text-decoration:line-through;color:#687783}
+#detail{font-size:12px;color:#4d657b;line-height:1.65;margin-top:10px;border-top:1px solid #d8e7ed;padding-top:10px}
+#detail label{font-size:12px;color:#205347}#level{max-width:160px;accent-color:var(--teal)}
+#extratxt{font-size:12px;line-height:1.6;margin-top:5px;color:#47616b}
+#showcase{background:#ecf8f5;color:#006759;border-color:#c8e4df}
+.tabs,.legend{flex-wrap:wrap}.box{min-width:0}.tools{flex-wrap:wrap}.tabs button{white-space:nowrap}
+#method option{font-size:12px}.extraswitch{font-variant-numeric:tabular-nums}
+@media print{#overlap button.current{display:inline-block!important}#overlap input[type=range]{display:none}#overlap{break-inside:avoid}}
+</style></head><body>
+<header><div class="row"><div class="brand"><svg width="34" height="34" viewBox="0 0 36 36"><rect width="36" height="36" fill="#2554d7" rx="10"/><path d="M5 24H9L11 14L13 24H16L18 6L20 24H23L25 17L27 24H31" stroke="white" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>ShiftLab <span class="pill blue">1.1</span><small>¹H NMR 분석</small></div><div class="flex"><span class="safe">내 PC에서 처리</span><button class="ghost" onclick="$('help').showModal()">사용 방법</button><button class="mini" onclick="resetAll()">초기화</button></div></div></header>
+<main><div class="title row"><div><h1>반응 전후 스펙트럼 비교</h1><p class="mut" id="subtitle">두 혼합물에서 공통 신호를 찾아 잔류 원물질의 기여분을 추정합니다.</p></div><div class="flex"><button id="showcase">중첩 예제</button><button id="demo">기본 예제</button><button class="btn" id="export" disabled>내보내기 ↓</button></div></div>
+<div class="layout"><aside class="gap"><section class="box pad"><div class="row"><h2>시료 입력</h2><span class="sm" id="count">0 / 2</span></div><div class="inputs" id="inputs"></div><div class="hint">CSV · TXT · JDX · Bruker ZIP<br>PDF · PNG · JPG는 곡선 추출 후 검토</div>
+<details style="margin-top:10px"><summary>Bruker 가져오기 설정</summary><div class="fields"><label>ZIP 내부 데이터<select id="zipmode"><option value="auto">1r 우선, 없으면 FID</option><option value="fid">FID 직접 처리</option></select></label><label>FID 추가 0차 위상 (°)<input type="number" value="0" id="phase"></label><small>설정 후 해당 ZIP을 다시 선택하세요.</small></div></details>
+<hr><div class="row"><h2>분석 조건</h2><button class="ghost sm" onclick="defaults()">기본값</button></div>
+<div id="params" class="fields">
+<div class="two"><label>최대 이동 <span class="mut">(± ppm)</span><input id="shift" type="number" min=".0005" max=".6" step="any" value=".08"></label><label>개별선 허용폭 <span class="mut">(상대 %)</span><input id="tol" type="number" min="1" max="50" value="13"></label></div>
+<label>세기 정규화<select id="scale"><option value="relative">기준 없음 · 상대 배율</option><option value="same">전후 세기 비교 가능</option><option value="ref">불변 구간 적분 맞춤</option><option value="gain">직접 배율 입력</option></select></label>
+<label hidden id="refbox">불변 구간 (ppm)<input id="anchor" placeholder="예) 0.9:1.1"></label>
+<label hidden id="gainbox">반응 전 신호에 곱할 배율<input id="gain" type="number" value="1" step="any"></label>
+<label>차감 제외 구간 (ppm)<input id="exclude" placeholder="예) 4.6:4.9, 7.2:7.3"></label>
+<details><summary>검출 · 정렬 세부 설정</summary><div class="fields"><div class="two"><label>최소 S/N<input type="number" value="6" id="snr" step="any"></label><label>최소 높이 (%)<input id="rel" type="number" value=".35" step="any"></label></div>
+<label>반응 전 축 보정량 (ppm)<input id="offset" type="number" value="0" step="any"></label><label>다중선 묶음 간격 (ppm)<input id="gap" type="number" step="any" value=".03"></label><label>그룹 최소 독립 구간 수<input id="support" type="number" min="2" max="10" value="2"></label><label class="check"><input type="checkbox" id="baseline" checked>완만한 기준선 제거</label></div></details></div>
+<button class="btn" id="run" disabled>스펙트럼 분석</button><div class="hint" id="runmsg">반응 전과 후 파일을 하나씩 선택하세요.</div></section>
+<div id="footer">ShiftLab 1.1 · 시료 파일은 외부로 전송하지 않습니다. 원본 파일은 변경되지 않습니다.</div>
+</aside>
+<div class="gap">
+<section class="box">
+<div class="row bar"><h2>스펙트럼</h2><div class="tabs" id="tabs"></div></div>
+<div class="row tools"><div id="legend" class="flex legend"></div><div class="flex"><button id="markers" onclick="labels=!labels;draw()">피크값</button><button onclick="zoomOut()">축소</button><button onclick="full()">전체 범위</button></div></div>
+<div id="plot"></div><div class="bottom row"><span id="position" class="nums">드래그로 확대 · 더블클릭으로 전체 보기</span><span id="int" class="nums"></span></div>
+</section>
+<section class="box" id="overlap">
+<div class="row"><div class="flex"><h2>중첩 피크 재피팅</h2><span id="nextra" class="pill teal">1.1</span></div>
+<div class="tabs"><button id="basic" onclick="switchMode(false)">기본 차감</button><button id="enhanced" onclick="switchMode(true)">추가 차감</button></div></div>
+<div id="extratxt" aria-live="polite"></div><div id="segments"></div><div id="detail"></div>
+</section>
+<div id="summary" class="box nums"></div>
+<div id="notes" class="note"></div>
+<section class="box" id="tbl"><div class="bar row"><div class="flex"><h2>피크 검토</h2><span class="pill" id="num">0</span></div><div class="flex"><div class="filt"><select id="filter"><option value="all">모든 피크</option><option value="on">차감 중</option><option value="extra">중첩 재피팅</option><option value="review">검토 필요</option><option value="new">신규 후보</option><option value="pre">전만 검출</option><option value="edit">수동 변경</option></select></div><button class="mini" id="undo">변경 취소</button><button class="mini" id="restore">자동값 복원</button></div></div>
+<div id="groups"></div><div class="scroll"><table id="table" hidden><thead><tr><th>차감</th><th>전 ppm</th><th>후 ppm</th><th>Δ ppm</th><th>전 면적</th><th>후 면적</th><th>후/전</th><th>그룹</th><th>판정</th><th>설정</th></tr></thead><tbody id="rows"></tbody></table><div class="empty" id="emptytable"><span>분석 후 피크별 이동량과 차감 근거가 표시됩니다.</span></div></div>
+<div class="bottom row"><span>행을 누르면 해당 구간을 확대합니다. 설정에서 차감량과 위치를 조정하세요.</span></div>
+</section>
+</div></div></main>
+<dialog class="modal" id="help"><div class="row"><h2>ShiftLab 사용 방법</h2><button onclick="this.closest('dialog').close()">닫기</button></div>
+<h3>1. 한 시점에 한 파일</h3><p>같은 핵종과 비교 가능한 조건에서 측정한 1D 양의 흡수형 스펙트럼을 사용하세요. CSV·TXT는 첫 두 열이 ppm, 세기인 연속 수치 데이터입니다. Bruker ZIP은 1r + procs 또는 복소 fid + acqus가 한 실험만 들어 있어야 합니다. PDF와 이미지는 축을 지정해서 추출합니다.</p>
+<h3>2. 이동과 세기 기준</h3><p>반응 전 축 보정량을 먼저 적용한 뒤 최대 이동 범위 안에서 다중선의 간격, 선폭, 형상을 비교합니다. 반응 전 축 보정량은 반응 전 ppm에 더하는 값입니다. 공통 이동 추정값은 후보의 우선순위에만 쓰며, 표의 Δ는 보정 전 파일 좌표 기준입니다. 배율을 전환율로 직접 해석할 수 없습니다. 전후 증가·유지 신호와 중첩은 눈으로 확인하세요. 불변 구간은 두 데이터에서 양이 보존되고 겹치지 않는 신호만 지정하세요.</p>
+<h3>3. 차감할 신호 판단</h3><p>여러 독립 구간의 후/전 적분비가 비슷하면 G1, G2 등으로 묶습니다. 기본 차감은 배율 0.97 이상을 보류합니다. 중첩 재피팅은 분리한 후보의 면적비를 따로 평가합니다. 같은 그룹이라도 다른 물질일 수 있습니다. 전후 위치가 같은 생성물, 우연히 같은 비율로 감소한 신호는 구분하지 못할 수 있습니다. 인접·중첩 구간은 선 모양을 함께 피팅합니다. 보류된 신호는 원본에 남습니다.</p>
+<h3>4. 중첩 피크 재피팅</h3><p>기본 차감에서 남긴 피크군을 한 신호와 두 신호로 각각 맞춥니다. 위치와 선폭을 따로 조정하고 독립 구간의 면적비와 비교합니다. 두 신호의 분할 패턴은 같다고 가정합니다. 어느 쪽이 원물질이더라도 설명할 수 있는 부분에서 오차 여유를 더 뺀 양만 적용합니다.</p>
+<p>‘중첩 비교’에서 기본 잔차, 추가로 빼는 양, 최종 잔차를 확인하세요. 아래의 ppm 버튼으로 해당 구간을 확대하고 적용량을 0~100%로 조정합니다. ‘기본 차감’은 모든 추가 차감을 잠시 끕니다. ‘추가 차감’으로 돌아가면 선택이 유지됩니다. 기준 그룹을 해제하거나 배율을 바꾸면 그 그룹에 근거한 추가 차감을 일시 중지합니다. 수동 모델을 켜면 같은 구간에서 추가 차감이 중복되지 않습니다.</p>
+<p>추가 차감량은 원물질 스펙트럼이나 제거율이 아닙니다. 피크가 완전히 일치하거나 반응 전부터 밀집하면 분리가 어렵습니다. PDF·이미지는 자동 차감을 적용하지 않습니다.</p><h3>5. 검토와 저장</h3><p>반응 후에서 추정 신호를 빼며, 잔차에는 부산물과 미분리 신호도 남습니다. 음의 잔차는 잘라내지 않습니다. 그룹별 배수는 최초 추정량에 곱해집니다. 표의 면적은 피팅된 선의 이론 적분값이고 화면 하단은 현재 구간의 수치 적분값입니다. 내보내기에서 그림, 피크표, 데이터를 저장하세요. 탭을 닫기 전에 저장해야 합니다.</p></dialog>
+<dialog class="modal" id="out"><div class="row"><h2>분석 결과 내보내기</h2><button onclick="$('out').close()">닫기</button></div>
+<div class="gap"><p>현재 확대 범위와 표시한 신호가 그림에 반영됩니다. CSV에는 공통 ppm 전 범위가 저장됩니다.</p><div class="two"><button onclick="saveFigure(false)">그림 · SVG</button><button onclick="saveFigure(true)">그림 · PNG</button><button onclick="saveData()">스펙트럼 · CSV</button><button onclick="saveTable()">피크표 · CSV</button><button onclick="saveHistory()">설정·변경 내역 · JSON</button><button onclick="$('out').close();window.print()">인쇄 · PDF</button></div>
+<h3>그림 설정</h3><div id="colors" class="two"></div><label>선 두께 <input type="range" min=".6" max="3.5" step=".1" value="1.45" id="lw" oninput="draw()"></label></div></dialog>
+<dialog class="modal" id="edit"><div class="row"><h2>피크 조정</h2><button onclick="$('edit').close()">닫기</button></div>
+<div id="editing"></div><div class="fields">
+<label>차감 모델<select id="method"><option value="model">반응 후 피팅 신호 × 배수</option><option value="pre">반응 전 신호를 지정 위치에 맞춤</option></select></label>
+<label id="pairbox">반응 후 중심 (ppm)<input id="target" type="number" step="any"></label>
+<label>차감 배수<input type="number" step="any" min="0" id="factor"></label>
+<label>모델 추가 이동 (ppm)<input type="number" step="any" value="0" id="move"></label>
+<label class="check"><input type="checkbox" id="activeEdit">이 모델을 차감에 적용</label></div><p class="mut">변경 시 생성물 기여분도 차감될 수 있습니다. 수동 변경 후 차감 결과에서 음의 피크를 확인하세요.</p>
+<div class="row"><button onclick="revertOne()">이 피크 복원</button><button class="btn" onclick="applyEdit()">변경 적용</button></div><p id="editerr" style="color:#b04a17"></p></dialog>
+<dialog class="modal" id="dig"><div class="row"><h2>PDF · 이미지 곡선 추출</h2><button onclick="$('dig').close()">취소</button></div>
+<p>흰 배경의 단일 스펙트럼에서 <b>① 왼쪽 기준선 → ② 오른쪽 기준선 → ③ 가장 높은 피크보다 조금 위</b>를 차례로 클릭하세요. 가로축의 두 ppm을 입력하고 빨간 추출선을 확인하세요. 주석·격자·적분선은 오인될 수 있습니다.</p>
+<div class="formline"><label>페이지<input id="page" type="number" value="1" min="1"></label><button id="pageGo">페이지 열기</button><label>왼쪽 ppm<input type="number" step="any" id="leftppm" value="10"></label><label>오른쪽 ppm<input type="number" step="any" id="rightppm" value="0"></label><label>명도 한계<input type="number" id="dark" min="20" max="250" value="155" onchange="trace()"></label><button onclick="pts=[];trace()">다시 지정</button></div>
+<div style="margin-top:10px"><canvas id="scan"></canvas></div><div class="row"><span id="digmsg" class="sm"></span><button class="btn" id="digOK" disabled>추출선 사용</button></div></dialog>
+<div id="toast" hidden></div>
+<script>
+const $=id=>document.getElementById(id), token='__SESSION__', names=['반응 전','반응 후','총 차감량','최종 잔차','기본 잔차','추가 차감량'], colors=['#5865cb','#17324f','#cb742a','#008b78','#344d78','#c0621b'];
+let applyOverlap=true,regions=[],chosen=-1;
+let files=[null,null],result=null,working=[],initial=[],hist=[],groupScale={},data=[],view=0,vis=[true,true,true,true,true,true],left=0,right=0,selected=-1,labels=false,editing=-1,dirty=false,timer,busy=false,historyLog=[],drag=null;
+const fmt=(v,n=3)=>v==null?'–':Number(v).toFixed(n),sig=v=>v==null?'–':Number(Number(v).toPrecision(4)).toString(),clone=x=>structuredClone(x);
+function toast(t){clearTimeout(timer);$('toast').textContent=t;$('toast').hidden=false;timer=setTimeout(()=>$('toast').hidden=true,5400)}
+async function api(route,body){const r=await fetch('/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-Local-Key':token},body:JSON.stringify(body)});let j=await r.json();if(!r.ok)throw Error(j.error);return j}
+function file64(f){return new Promise((ok,no)=>{let fr=new FileReader();fr.onload=()=>ok(fr.result.split(',')[1]);fr.onerror=no;fr.readAsDataURL(f)})}
+function setBusy(v){busy=v;$('run').disabled=v||files.includes(null);$('demo').disabled=v;$('showcase').disabled=v;$('run').textContent=v?'처리 중…':'스펙트럼 분석';document.querySelectorAll('.drop').forEach(e=>e.disabled=v)}
+function fileList(){
+ $('count').textContent=files.filter(Boolean).length+' / 2';
+ for(let i=0;i<2;i++){
+  let b=$('drop'+i),f=files[i];b.classList.toggle('ready',!!f);
+  b.querySelector('span').textContent=f?f.name:'파일 선택 또는 끌어놓기';b.querySelector('small').textContent=f?f.kind+' · '+f.x.length.toLocaleString()+'점':'';
+  b.querySelector('label').textContent=f?'↻':'＋';
+ }
+ setBusy(busy)
+}
+for(let i=0;i<2;i++){
+ const el=document.createElement('div');el.innerHTML='<button class="drop" id="drop'+i+'" style="--series:'+colors[i]+'"><div class="row"><b>'+names[i]+' 혼합물</b><label>＋</label></div><span class="name"></span><small></small></button><input type="file" hidden accept=".csv,.txt,.dat,.tsv,.jdx,.dx,.zip,.pdf,.png,.jpg,.jpeg,.webp,.bmp">';
+ $('inputs').append(el);let b=el.firstChild,inp=el.lastChild;b.onclick=()=>inp.click();inp.onchange=()=>{loadFile(i,inp.files[0]);inp.value=''};
+ b.ondragover=e=>{e.preventDefault();b.classList.add('over')};b.ondragleave=()=>b.classList.remove('over');b.ondrop=e=>{e.preventDefault();b.classList.remove('over');loadFile(i,e.dataTransfer.files[0])}
+}
+async function loadFile(i,f){
+ if(!f||busy)return;
+ if(f.size>32e6)return toast('파일당 최대 32 MB입니다.');
+ setBusy(true);
+ try{
+  let req={name:f.name,data:await file64(f),mode:$('zipmode').value,phase:$('phase').value||0};
+  if(/\.(pdf|png|jpg|jpeg|bmp|webp)$/i.test(f.name)){digReq=req;digI=i;$('page').value=1;await renderScan();$('dig').showModal()}
+  else{let a=await api('read',req);files[i]={...a,name:f.name};invalidate()}
+ }catch(e){toast(e.message)}finally{setBusy(false)}
+}
+function invalidate(){applyOverlap=true;chosen=-1;regions=[];result=null;data=[];working=[];initial=[];hist=[];groupScale={};historyLog=[];dirty=false;selected=-1;fileList();refresh();$('runmsg').textContent=files.includes(null)?'반응 전과 후 파일을 하나씩 선택하세요.':'분석 조건을 확인하고 분석을 실행하세요.'}
+function defaults(){document.querySelectorAll('#params input').forEach(el=>{el.value=el.defaultValue;el.checked=el.defaultChecked});$('scale').selectedIndex=0;paramChange()}
+function resetAll(){if(busy)return;if(result&&!confirm('현재 결과와 입력 파일을 비울까요?'))return;files=[null,null];defaults();vis.fill(true);view=0;invalidate()}
+function paramChange(){
+ $('refbox').hidden=$('scale').value!=='ref';$('gainbox').hidden=$('scale').value!=='gain';
+ if(result){dirty=true;$('runmsg').textContent='조건이 바뀌었습니다. 재분석 전까지 이전 결과를 표시합니다.';$('export').disabled=true}
+}
+$('params').oninput=paramChange;
+function config(){let c={same:$('scale').value!=='relative',anchor:$('scale').value==='ref'?$('anchor').value:'',gain:$('scale').value==='gain'?$('gain').value:1,baseline:$('baseline').checked,exclude:$('exclude').value};if($('scale').value==='ref'&&!c.anchor.trim())throw Error('불변 구간을 입력하세요.');for(let k of ['shift','tol','snr','rel','gap','support','offset'])c[k]=$(k).value;return c}
+$('demo').onclick=()=>launchDemo(false);$('showcase').onclick=()=>launchDemo(true);
+async function launchDemo(overlap){
+ if(busy||result&&!confirm('현재 입력과 설정을 예제로 교체할까요?'))return;
+ setBusy(true);try{let pair=await api('example',{overlap});files=pair.map((f,i)=>({...f,name:(overlap?'overlap_':'')+(i?'after.csv':'before.csv')}));defaults();invalidate();await run();if(overlap&&result&&regions.length)selectExtra(0)}catch(e){toast(e.message)}finally{setBusy(false)}
+};
+async function run(){
+ if(files.includes(null))return;
+ setBusy(true);$('runmsg').textContent='신호 피팅과 매칭을 진행하고 있습니다.';
+ try{
+  let c=config(),r=await api('analyze',{before:files[0],after:files[1],config:c,image:files.some(f=>f.image)});
+  result=r;result.config=c;applyOverlap=!r.image;chosen=-1;
+  regions=r.extras.map(()=>({on:true,level:100,paused:''}));
+  initial=r.records.map((v,i)=>({...v,index:i,factor:1,move:0,method:'model',target:v.post,edited:false}));
+  working=clone(initial);hist=[];historyLog=[];groupScale={};selected=-1;dirty=false;vis.fill(true);view=0;left=0;right=r.x.length-1;$('filter').value='all';refresh();
+  $('runmsg').textContent='반응 전 세기 × '+sig(r.gain)+' · 공통 이동 추정 '+fmt(r.common,4)+' ppm';
+  if(JSON.stringify(c)!==JSON.stringify(config()))paramChange();
+ }catch(e){$('runmsg').textContent=e.message;toast(e.message)}finally{setBusy(false)}
+}
+$('run').onclick=()=>{if(!historyLog.length||confirm('현재 조정을 초기화하고 재분석할까요?'))run()};
+function atoms(r){
+ let shift=r.move,m=r.factor*(groupScale[r.group]??1),a=r.model;
+ if(r.method==='pre'){a=r.beforeModel;shift+=r.target-r.pre-Number(result.config.offset)}
+ return a.map(([c,h,w,e])=>[c+shift,h*m,w,e])
+}
+function compute(){
+ if(!result)return;
+ let x=result.x,n=x.length,sub=new Float64Array(n);
+ for(let r of working)if(r.enabled&&!r.blocked)for(let [c,h,w,e] of atoms(r)){
+  for(let i=0;i<n;i++){let u=2*(x[i]-c)/w;u*=u;sub[i]+=h*(e/(1+u)+(1-e)*Math.exp(-Math.LN2*u))}
+ }
+ for(let [l,u] of result.protected)for(let i=0;i<n;i++)if(x[i]>=l&&x[i]<=u)sub[i]=0;
+ const base=result.after.map((v,i)=>v-sub[i]),extra=new Float64Array(n);
+ for(let [j,q] of result.extras.entries()){
+  let a=regions[j],r=working[q.record];a.paused='';
+  let supports=working.filter(t=>t.group===q.group&&t.index!==q.record);
+  if(r.enabled)a.paused='같은 피크에 수동 모델을 적용했습니다.';
+  else if((groupScale[q.group]??1)!==1||supports.some(t=>t.edited&&(!t.enabled||t.move!==0||t.factor!==1||t.method!=='model')))a.paused='기준 그룹을 변경해 추가 차감을 중지했습니다.';
+  else if(working.some(t=>t.enabled&&t.edited&&atoms(t).some(([c,h,w])=>c+2*w>=q.left&&c-2*w<=q.right)))a.paused='수동 차감 구간과 겹쳐 중지했습니다.';
+  if(!activeExtra(j))continue;
+  let floor=5*result.noise,frac=a.level/100;
+  if(q.values.some((v,k)=>v*frac>floor&&base[q.start+k]-v*frac< -floor)){a.paused='과차감 위험으로 중지했습니다.';continue}
+  q.values.forEach((v,k)=>{extra[q.start+k]+=v*frac});
+ }
+ for(let [l,u] of result.protected)for(let i=0;i<n;i++)if(x[i]>=l&&x[i]<=u)extra[i]=0;
+ for(let i=0;i<n;i++)sub[i]+=extra[i];
+ data=[result.before,result.after,sub,result.after.map((v,i)=>v-sub[i]),base,extra];
+
+}
+function activeExtra(i){let a=regions[i];return !!(applyOverlap&&a&&a.on&&a.level>0&&!a.paused)}
+function included(r){return r.enabled||activeExtra(r.extraId)}
+function switchMode(on){
+ if(!result||result.image||on===applyOverlap)return;
+ snapshot(on?'중첩 추가 차감 켜기':'기본 차감으로 전환');applyOverlap=on;
+ if(regions.length){view=6;vis.fill(true)}
+ refresh()
+}
+function selectExtra(i){
+ const q=result.extras[i];if(!q)return;
+ chosen=i;selected=q.record;view=6;vis.fill(true);
+ const pad=Math.max(.008,1.7*q.width);
+ left=idx(Math.min(q.left,...q.centers)-pad);right=idx(Math.max(q.right,...q.centers)+pad);
+ if(right-left<8){left=0;right=result.x.length-1}
+ renderExtra();draw();renderRows();$('plot').scrollIntoView({block:'nearest',behavior:'smooth'})
+}
+function changeExtra(i,on,level){
+ if(!regions[i])return;
+ snapshot('중첩 '+(i+1)+' 적용 '+on+' · '+level+'%');
+ regions[i].on=on;regions[i].level=Math.min(100,Math.max(0,Math.round(level)));chosen=i;
+ refresh()
+}
+function renderExtra(){
+ const count=regions.filter((v,i)=>activeExtra(i)).length;
+ $('segments').innerHTML='';$('detail').innerHTML='';
+ $('basic').className=!applyOverlap?'active':'';$('enhanced').className=applyOverlap?'active':'';
+ $('basic').disabled=$('enhanced').disabled=!result||!regions.length;
+ $('nextra').textContent=result?count+' / '+regions.length+' 구간 적용':'1.1';
+ if(!result){$('extratxt').textContent='분석 후 기본 잔차와 추가 차감 결과를 비교할 수 있습니다.';return}
+ if(result.image){$('extratxt').textContent='이미지에서 복원한 신호는 자동 재피팅을 적용하지 않습니다.';return}
+ if(!regions.length){$('extratxt').textContent='추가로 차감할 근거가 충분한 구간이 없습니다. 기본 결과를 유지합니다.';return}
+ let total=0;for(let i=0;i<regions.length;i++)if(activeExtra(i))total+=result.extras[i].area*regions[i].level/100;
+ $('extratxt').textContent=(applyOverlap?'추가 차감 면적 '+sig(total)+' (세기 × ppm)':'기본 차감만 표시 중')+' · 아래 구간을 선택하면 확대해 비교합니다.';
+ $('segments').innerHTML=result.extras.map((q,j)=>'<button class="'+(j===chosen?'current ':'')+(activeExtra(j)?'':'inactive')+'" onclick="selectExtra('+j+')">'+q.group+'  '+fmt(q.center,4)+' ppm</button>').join('');
+ if(chosen<0)return;
+ let q=result.extras[chosen],a=regions[chosen];
+ $('detail').innerHTML='<div class="row"><div class="flex"><label class="flex"><input id="useExtra" type="checkbox" '+(a.on?'checked ':'')+(!applyOverlap||a.paused?'disabled':'')+'>이 구간 적용</label><input id="level" aria-label="추가 차감 적용량" type="range" min="0" max="100" step="1" value="'+a.level+'" '+(!applyOverlap||!a.on||a.paused?'disabled':'')+'><b id="percent">'+a.level+'%</b></div><span class="extraswitch">적용 면적 '+sig(activeExtra(chosen)?q.area*a.level/100:0)+' · 최대 '+sig(q.area)+'</span></div>'+
+ '<div style="margin-top:5px">피팅 중심 '+q.centers.map(v=>fmt(v,4)).join(' / ')+' ppm · 간격 '+fmt(q.separation,4)+' ppm · 후보 면적비 '+fmt(q.fittedRatio)+' · '+q.group+' 기준비 '+fmt(q.referenceRatio)+'</div>'+
+ '<div>'+(a.paused||(!applyOverlap?'기본 차감 모드입니다. 추가 차감으로 전환하면 선택이 복원됩니다.':'100%는 보수적으로 추정한 추가 차감량입니다. 실제 원물질 제거율과 다릅니다.'))+'</div>';
+ $('useExtra').onchange=e=>changeExtra(chosen,e.target.checked,a.level||100);
+ $('level').oninput=e=>{$('percent').textContent=e.target.value+'%'};
+ $('level').onchange=e=>changeExtra(chosen,a.on,+e.target.value)
+}
+function snapshot(text){
+ if(hist.length>=25)hist.shift();hist.push({regions:clone(regions),applyOverlap,rows:clone(working),sc:{...groupScale},log:historyLog.length});
+ historyLog.push({time:new Date().toISOString(),action:text})
+}
+$('undo').onclick=()=>{if(!hist.length)return;let x=hist.pop();working=x.rows;regions=x.regions;applyOverlap=x.applyOverlap;groupScale=x.sc;historyLog.length=x.log;refresh()};
+$('restore').onclick=()=>{if(!result)return;snapshot('자동값 복원');working=clone(initial);applyOverlap=!result.image;regions=result.extras.map(()=>({on:true,level:100,paused:''}));groupScale={};refresh()};
+let canToggle=r=>!r.blocked&&r.pre!=null&&(r.post!=null||r.method==='pre');
+function refresh(){
+ compute();renderExtra();$('export').disabled=!result||dirty;$('undo').disabled=!hist.length;$('restore').disabled=!result;
+ let sub=working.filter(included).length,rev=working.filter(r=>r.status==='검토'&&!included(r)).length;
+ $('summary').innerHTML=['면적비 그룹','차감 중','신규 후보','검토 대기'].map((v,i)=>'<div><span>'+v+'</span><b style="color:'+['#193758','#008375','#345bc5','#ac5a10'][i]+'">'+(result?[result.groups.length,sub,working.filter(r=>r.status==='신규 후보').length,rev][i]:'–')+'</b></div>').join('');
+ let notes=result?[...result.notes]:[];
+ if(result&&data[3].some((y,i)=>y< -5*result.noise&&data[2][i]>5*result.noise&&data[1][i]<.82*data[2][i]))notes.unshift('음의 잔차가 있습니다. 과차감 여부를 확인하세요.');
+ $('notes').textContent=notes.join('  /  ');
+ $('groups').innerHTML='';
+ if(result)for(let g of result.groups){
+  let a=working.filter(r=>r.group===g.name&&canToggle(r)&&r.extraId==null&&initial[r.index].enabled),m=document.createElement('label');
+  m.innerHTML='<input type="checkbox"><b>'+g.name+'</b> 기준비 '+sig(g.ratio)+' · '+g.count+'구간 × <input type="number" min="0" max="10" step=".05" value="'+(groupScale[g.name]??1)+'">';
+  let [ch,fac]=m.querySelectorAll('input');ch.checked=a.every(r=>r.enabled);ch.indeterminate=!ch.checked&&a.some(r=>r.enabled);ch.disabled=!a.length;
+  ch.onchange=()=>{snapshot(g.name+' 차감 '+ch.checked);for(let r of a){r.enabled=ch.checked;r.edited=true}refresh()};
+  fac.onchange=()=>{if(fac.value===''||fac.value<0||fac.value>10){refresh();return}snapshot(g.name+' 배수 '+fac.value);groupScale[g.name]=+fac.value;refresh()};
+  $('groups').append(m)
+ }
+ renderRows();draw()
+}
+function renderRows(){
+ let f=$('filter').value,rs=working.filter(r=>f==='all'||f==='on'&&included(r)||f==='extra'&&r.extraId!=null||f==='review'&&r.status==='검토'&&!included(r)||f==='new'&&r.status==='신규 후보'||f==='pre'&&r.status==='전만 검출'||f==='edit'&&r.edited);
+ $('num').textContent=rs.length;$('table').hidden=!rs.length;$('emptytable').hidden=!!rs.length;$('emptytable').textContent=result?'이 조건에 해당하는 피크가 없습니다.':'분석 후 피크별 이동량과 차감 근거가 표시됩니다.';
+ $('rows').innerHTML=rs.map(r=>{
+ let i=r.index,has=r.extraId!=null&&!r.enabled,txt=has?(activeExtra(r.extraId)?'중첩 추가':'추가 보류'):r.edited?(r.enabled?'수동 차감':'수동 보류'):r.status;
+ return '<tr data-i="'+i+'" class="'+(selected===i?'sel':'')+'" title="'+r.reason+(r.refitNote?" / "+r.refitNote:"")+'" onclick="focusRow('+i+')"><td><input type="checkbox" aria-label="피크 '+(i+1)+' 차감" '+((has?applyOverlap&&!regions[r.extraId].paused:canToggle(r))?'':'disabled ')+(included(r)?'checked':'')+' onclick="event.stopPropagation()" onchange="toggleOne('+i+',this.checked)"></td>'+[fmt(r.pre,4),fmt(r.post,4),fmt(r.delta,4),r.pre==null?'–':sig(r.preArea),r.post==null?'–':sig(r.postArea),sig(r.ratio),(has?result.extras[r.extraId].group:r.group)||'–'].map(v=>'<td>'+v+'</td>').join('')+'<td><span class="pill '+(included(r)?'teal':r.status==='검토'?'amber':r.status==='신규 후보'?'blue':'')+'">'+txt+'</span></td><td><button onclick="event.stopPropagation();editOne('+i+')">'+(r.blocked||r.pre==null?'근거':'조정')+'</button></td></tr>'
+ }).join('')
+}
+$('filter').onchange=renderRows;
+function toggleOne(i,v){let q=working[i];if(q.extraId!=null&&!q.enabled){changeExtra(q.extraId,v,regions[q.extraId].level||100);return}snapshot('행 '+(i+1)+' 차감 '+v);working[i].enabled=v;working[i].edited=true;if(!v&&q.extraId!=null)regions[q.extraId].on=false;refresh()}
+function editOne(i){
+ let r=working[i];editing=i;
+ if(r.blocked||r.pre==null){toast(r.reason);return}
+ $('editing').textContent=fmt(r.pre,4)+' → '+fmt(r.post,4)+' ppm · '+r.reason+' / 반응 전 피팅선 '+r.n+'개'+(r.refitNote?' · '+r.refitNote:'')+(r.extraId!=null?' 이 창에서 수동 모델을 켜면 자동 추가 차감 대신 수동값을 씁니다.':'');
+ $('method').value=r.post==null?'pre':r.method;$('method').options[0].disabled=r.post==null;
+ $('pairbox').hidden=$('method').value!=='pre';$('target').value=r.target??(r.pre+result.common).toFixed(6);
+ $('factor').value=r.factor;$('move').value=r.move;$('activeEdit').checked=r.enabled;$('editerr').textContent='';$('edit').showModal()
+}
+$('method').onchange=()=>{$('pairbox').hidden=$('method').value!=='pre';$('factor').value=$('method').value==='pre'?(working[editing].scale||working[editing].ratio||1):1};
+function applyEdit(){
+ let factor=+$('factor').value,move=+$('move').value,target=+$('target').value;
+ if(['factor','move','target'].some(k=>!$(k).value)||factor<0||factor>1e9||Math.abs(move)>1||target+move<result.x[0]||target+move>result.x.at(-1)){$('editerr').textContent='배율이나 위치가 범위를 벗어났습니다.';return}
+ snapshot('행 '+(editing+1)+' 배수 '+factor+', 이동 '+move+', 중심 '+target+', '+$('method').value);
+ if(working[editing].enabled&&!$('activeEdit').checked&&working[editing].extraId!=null)regions[working[editing].extraId].on=false;
+ Object.assign(working[editing],{enabled:$('activeEdit').checked,method:$('method').value,factor,move,target,edited:true});
+ $('edit').close();refresh()
+}
+function revertOne(){snapshot('행 '+(editing+1)+' 복원');working[editing]=clone(initial[editing]);$('edit').close();refresh()}
+function idx(x){return Math.min(result.x.length-1,Math.max(0,Math.round((x-result.x[0])/(result.x[1]-result.x[0]))))}
+function focusRow(i){let r=working[i];if(r.extraId!=null&&!r.enabled)return selectExtra(r.extraId);selected=i;chosen=-1;renderExtra();let a=r.pre!=null?r.pre+Number(result.config.offset):r.post,b=r.method==='pre'?r.target:r.post??a;let w=Math.max(.07,...[...r.model,...r.beforeModel].map(t=>5*t[2]));left=idx(Math.min(a,b)-w);right=idx(Math.max(a,b)+w);if(right-left<8){left=Math.max(0,left-8);right=Math.min(result.x.length-1,right+8)}draw();renderRows();$('plot').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function full(){if(result){left=0;right=result.x.length-1;selected=-1;chosen=-1;renderExtra();draw();renderRows()}}
+function zoomOut(){if(!result)return;let d=Math.ceil((right-left)/2);right=Math.min(result.x.length-1,right+d);left=Math.max(0,left-d);draw()}
+function setView(k){view=k;vis.fill(true);draw()}
+function visible(){return view===6?[4,5,3].filter(i=>vis[i]):view===2?[3]:view===3?[0]:view===4?[1]:view===5?[2]:[0,1,2,3].filter(i=>vis[i])}
+let geo=null;
+function makePlot(W,H,save=false){
+ let x=result.x,dx=x[1]-x[0],lo=x[left],hi=x[right],L=W<570?32:58,R=W-18,T=save?56:17,B=H-39;
+ let X=i=>L+(right-i)*(R-L)/(right-left);
+ if(!save)geo={W,L,R,T,B};
+ let lineWidth=+$('lw').value,sz=W<570?10:12,seq=visible(),s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" style="background:#fff;font-family:Segoe UI,Malgun Gothic,Noto Sans CJK KR,sans-serif;font-size:'+sz+'px;fill:#56687c">';
+ if(save){s+='<text x="'+L+'" y="23" style="font-size:16px;fill:#1d304d;font-weight:bold">ShiftLab 1.1  /  ¹H NMR</text>';seq.forEach((j,i)=>s+='<text x="'+(L+160*i)+'" y="44" fill="'+colors[j]+'">━ '+names[j]+'</text>')}
+ let tick=(hi-lo)/Math.max(3,Math.floor((R-L)/67)),p10=10**Math.floor(Math.log10(tick));tick=[1,2,2.5,5,10].find(v=>v*p10>=tick)*p10;
+ for(let v=Math.ceil(lo/tick-1e-8)*tick;v<=hi+tick*.001;v+=tick){
+  let a=L+(hi-v)*(R-L)/(hi-lo);s+='<path d="M'+a+' '+T+'V'+(B+4)+'" stroke="#e5eaf1"/><text x="'+a+'" y="'+(B+18)+'" text-anchor="middle">'+Number(v.toFixed(6))+'</text>';
+ }
+ s+='<text x="'+((R+L)/2)+'" y="'+(H-2)+'" text-anchor="middle">δ (ppm)</text>';
+ if(view===6)for(let [j,q] of result.extras.entries()){
+  let u=Math.max(L,X(idx(q.right))),v=Math.min(R,X(idx(q.left)));
+  if(v>u)s+='<rect x="'+u+'" y="'+T+'" width="'+Math.max(1,v-u)+'" height="'+(B-T)+'" fill="'+(activeExtra(j)?'#fcf5e8':'#f0f2f5')+'"/>'
+ }
+ for(let [a,b] of result.protected){let u=X(idx(b)),v=X(idx(a));if(v>L&&u<R)s+='<rect x="'+Math.max(u,L)+'" y="'+T+'" width="'+(Math.min(v,R)-Math.max(u,L))+'" height="'+(B-T)+'" fill="#dae3ed" opacity=".55"/>'}
+ let max=0,min=0;
+ for(let j of seq)for(let k=left;k<=right;k++){max=Math.max(max,data[j][k]);min=Math.min(min,data[j][k])}
+ let span=Math.max(1e-15,max-min);
+ if(view!==1)for(let i=0;i<=4;i++){
+  let y=T+(B-T)*(.105+i*.206),v=max-span*i/4;s+='<path d="M'+L+' '+y+'H'+R+'" stroke="#edf1f6"/>';
+  if(W>=570)s+='<text x="'+(L-7)+'" y="'+(y+4)+'" text-anchor="end" font-size="10">'+Number(v.toPrecision(3))+'</text>'
+ }
+ let labelPoints=[];
+ for(let [j,k] of seq.entries()){
+  let y=data[k],band=(B-T)/seq.length,ypos=v=>T+(B-T)*(.105+.824*(max-v)/span);
+  if(view===1){
+    let top=T+j*band;ypos=v=>top+band*(.19+.74*(max-v)/span);
+    s+='<text x="'+(L-10)+'" y="'+(top+14)+'" font-size="11" fill="'+colors[k]+'">'+names[k]+'</text>'
+  }
+  s+='<path d="M'+L+' '+ypos(0)+'H'+R+'" stroke="#b9c6d8" stroke-width=".8"/>';
+  let d='',stride=Math.max(1,Math.floor((right-left)/(R-L)/(save?6:2)));
+  for(let i=left;i<=right;i+=stride){
+   let a=i,b=i;
+   for(let p=i+1;p<=Math.min(i+stride-1,right);p++){if(y[p]<y[a])a=p;if(y[p]>y[b])b=p}
+   for(let p of a===b?[a]:a<b?[a,b]:[b,a])d+=(d?'L':'M')+X(p).toFixed(2)+' '+ypos(y[p]).toFixed(2);
+  }
+  s+='<path d="'+d+'" fill="none" stroke="'+colors[k]+'" stroke-linejoin="round" stroke-width="'+lineWidth+'" '+((k===2&&view===0||k===4&&view===6)?'stroke-dasharray="4,2"':'')+'/>';
+  if(labels){let taken=[];for(let i=left+1;i<right;i++)if(y[i]>y[i-1]&&y[i]>=y[i+1]&&y[i]>max*.09)labelPoints.push([y[i],X(i),ypos(y[i])-6,x[i],k])}
+ }
+ let used=[];for(let [y,a,b,v,k] of labelPoints.sort((a,b)=>b[0]-a[0])){
+  if(a<L+12||a>R-12||b<10||used.some(([u,w])=>Math.abs(a-u)<48&&Math.abs(b-w)<16))continue;
+  s+='<text x="'+a+'" y="'+b+'" text-anchor="middle" font-size="11" fill="'+colors[k]+'">'+fmt(v,3)+'</text>';used.push([a,b]);if(used.length>70)break
+ }
+ if(!save)s+='<rect id="shade" width="0" y="'+T+'" height="'+(B-T)+'" fill="#507cd7" opacity=".15"/><path id="cursor" stroke="#899fbf" stroke-dasharray="4 3"/>';
+ return s+'</svg>'
+}
+function draw(){
+ $('tabs').innerHTML=['겹쳐 보기','분리 보기','차감 결과','반응 전','반응 후','추정량','중첩 비교'].map((s,i)=>'<button onclick="setView('+i+')" class="'+(i===view?'active':'')+'">'+s+'</button>').join('');
+ $('legend').innerHTML=(view===6?[4,5,3]:[0,1,2,3]).map(i=>'<button class="'+(visible().includes(i)?'':'off')+'" style="--series:'+colors[i]+'" onclick="flip('+i+')">'+names[i]+'</button>').join('');
+ $('markers').className=labels?'blue':'';
+ if(!result){$('plot').innerHTML='<div class="empty"><svg viewBox="0 0 100 54"><path d="M2 40H15L18 26L21 40H30L33 8L36 40H52L55 18L58 40H65L68 31L71 40H98" stroke="#96a9e6" stroke-width="2.5" fill="none"/><path d="M2 45H15L18 39L21 45H31L34 29L37 45H54L57 36L60 45H78L81 20L84 45H98" stroke="#42ae9e" stroke-width="2.5" fill="none"/></svg><b>반응 전후 파일을 추가하세요</b><span>두 파일을 선택하거나 예제로 분석을 시작할 수 있습니다.</span><button onclick="$(\'demo\').click()">예제 분석 시작 →</button></div>';$('int').textContent='';$('position').textContent='드래그로 확대 · 더블클릭으로 전체 보기';return}
+ $('plot').innerHTML=makePlot(Math.max($('plot').clientWidth,230),$('plot').clientHeight);
+ $('position').textContent=fmt(result.x[right],3)+' – '+fmt(result.x[left],3)+' ppm · 드래그 확대';
+ const integral=k=>{let a=0;for(let j=left;j<right;j++)a+=(data[k][j]+data[k][j+1])*.5;return sig(a*(result.x[1]-result.x[0]))};
+ $('int').textContent='구간 적분   전 '+integral(0)+'  /  후 '+integral(1)+'  /  잔차 '+integral(3)+(view===6?'  /  추가차감 '+integral(5):'')
+}
+function flip(i){if(view>1&&view!==6){view=0;vis.fill(false);vis[i]=true}else if(visible().length>1||!vis[i])vis[i]=!vis[i];draw()}
+new ResizeObserver(()=>draw()).observe($('plot'));
+function pointer(e){let box=$('plot').getBoundingClientRect(),{L,R,W}=geo;let a=Math.max(L,Math.min(R,(e.clientX-box.left)*W/box.width));return [a,Math.round(right-(a-L)/(R-L)*(right-left))]}
+$('plot').onpointerdown=e=>{if(!result)return;drag=pointer(e);$('plot').setPointerCapture(e.pointerId)};
+$('plot').onpointermove=e=>{if(!result)return;let [a,k]=pointer(e);$('position').textContent=fmt(result.x[k],4)+' ppm · 후 '+sig(data[1][k])+' · 잔차 '+sig(data[3][k]);$('cursor').setAttribute('d','M'+a+' '+geo.T+'V'+geo.B);if(drag){$('shade').setAttribute('x',Math.min(drag[0],a));$('shade').setAttribute('width',Math.abs(drag[0]-a))}};
+$('plot').onpointerup=e=>{if(!result||!drag)return;let [a,k]=pointer(e);if(Math.abs(drag[0]-a)>7&&Math.abs(k-drag[1])>=6){left=Math.min(k,drag[1]);right=Math.max(k,drag[1])}drag=null;draw()};
+$('plot').ondblclick=full;$('plot').onpointercancel=()=>{drag=null;draw()};
+$('export').onclick=()=>{$('colors').innerHTML=names.map((s,i)=>'<label class="flex"><input type="color" value="'+colors[i]+'" oninput="colors['+i+']=this.value;draw()">'+s+'</label>').join('');$('out').showModal()};
+function download(name,t,mime){let a=document.createElement('a');a.download='ShiftLab_'+name;a.href=URL.createObjectURL(t instanceof Blob?t:new Blob([t],{type:mime}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),12000)}
+function saveFigure(png){
+ const svg=makePlot(1320,view===1?930:570,true);
+ if(!png){download('figure.svg',svg,'image/svg+xml');return}
+ let img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));
+ img.onload=()=>{let c=document.createElement('canvas');c.width=img.width*2;c.height=img.height*2;let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);c.toBlob(b=>download('figure.png',b));URL.revokeObjectURL(u)};img.src=u
+}
+function csv(name,rows){download(name+'.csv','\ufeff'+rows.map(r=>r.map(z=>'"'+String(z??'').replaceAll('"','""')+'"').join(',')).join('\r\n'),'text/csv;charset=utf-8')}
+function saveData(){let r=[['ppm','before_corrected','after_corrected','subtracted_estimate','residual','basic_residual','overlap_subtraction','before_resampled_unscaled','after_resampled_raw']];for(let i=result.x.length-1;i>=0;i--)r.push([result.x[i],...data.map(a=>a[i]),result.rawBefore[i],result.rawAfter[i]]);csv('spectra',r)}
+function exportExtras(){
+ return result.extras.map((q,i)=>({...q,...regions[i],active:activeExtra(i),appliedArea:activeExtra(i)?regions[i].level*q.area/100:0}))
+}
+function saveTable(){csv('peaks',[['행','전 ppm','후 ppm','이동 ppm','전 면적','후 면적','후/전','그룹','초기 판정','판정 근거','차감','모델','수동배수','그룹배수','추가이동','목표ppm','차감모델 면적(보호구간 적용 전)','수동수정','추가차감 판정','기준 그룹','후보 중심 ppm','분리 간격 ppm','추가차감 설정 %','적용된 추가 면적','일시 중지 근거'],...working.map(r=>[r.index+1,r.pre,r.post,r.delta,r.preArea,r.postArea,r.ratio,r.group,r.status,r.reason,+included(r),activeExtra(r.extraId)?'overlap':r.method,r.factor,groupScale[r.group]??1,r.move,r.target,r.enabled?atoms(r).reduce((s,[c,h,w,e])=>s+h*w*(e*Math.PI+(1-e)*Math.sqrt(Math.PI/Math.LN2))/2,0):0,+r.edited,r.refitNote||'',result.extras[r.extraId]?.group,result.extras[r.extraId]?.center,result.extras[r.extraId]?.separation,regions[r.extraId]?.level,activeExtra(r.extraId)?result.extras[r.extraId].area*regions[r.extraId].level/100:0,regions[r.extraId]?.paused])])}
+function saveHistory(){download('settings.json',JSON.stringify({version:'1.1',applyOverlap,overlap:exportExtras(),files:files.map(f=>({name:f.name,kind:f.kind,calibration:f.calibration})),config:result.config,gain:result.gain,commonOffset:result.common,notes:$('notes').textContent,groups:result.groups,groupScale,historyLog,records:working},null,2),'application/json')}
+let pts=[],digI=0,digReq,source,scanPair;
+async function renderScan(){
+ let r=await api('render',{...digReq,page:$('page').value});$('page').max=r.pages;$('pageGo').disabled=r.pages<2;$('page').disabled=r.pages<2;
+ let im=new Image();im.src=r.url;await im.decode();source=im;pts=[];trace()
+}
+$('pageGo').onclick=async()=>{try{await renderScan()}catch(e){$('digmsg').textContent=e.message}};
+$('scan').onclick=e=>{let b=$('scan').getBoundingClientRect();if(pts.length===3)pts=[];pts.push([Math.round((e.clientX-b.left)*source.width/b.width),Math.round((e.clientY-b.top)*source.height/b.height)]);trace()};
+function trace(){
+ let can=$('scan'),ctx=can.getContext('2d');can.width=source.width;can.height=source.height;ctx.drawImage(source,0,0);
+ $('digOK').disabled=true;scanPair=null;$('digmsg').textContent=['① 왼쪽 기준선 선택','② 오른쪽 기준선 선택','③ 피크 위쪽 경계 선택','추출된 빨간 선을 확인하세요.'][pts.length];
+ if(pts.length===3){
+  let [[l,a],[r,b],[,t]]=pts;
+  if(r-l<80||t>=Math.min(a,b)-5||r>=can.width||Math.max(a,b)>=can.height){$('digmsg').textContent='왼쪽, 오른쪽, 위쪽을 다시 지정하세요.';return}
+  let raw=ctx.getImageData(0,0,can.width,can.height).data,Y=[],th=+$('dark').value;
+  ctx.strokeStyle='#eb3945';ctx.lineWidth=Math.max(1,can.width/1200);ctx.beginPath();
+  for(let i=l;i<=r;i++){
+   let base=Math.round(a+(b-a)*(i-l)/(r-l)),v=0;
+   for(let j=t;j<base;j++){let k=(j*can.width+i)*4;if(.299*raw[k]+.587*raw[k+1]+.114*raw[k+2]<th){v=base-j;break}}
+   Y.push(v);ctx.lineTo(i,base-v)
+  }
+  ctx.stroke();scanPair=Y;$('digOK').disabled=false
+ }
+ ctx.fillStyle='#1a60ea';for(let [x,y] of pts){ctx.beginPath();ctx.arc(x,y,Math.max(4,can.width/250),0,7);ctx.fill()}
+}
+$('digOK').onclick=()=>{let l=+$('leftppm').value,r=+$('rightppm').value;if(l===r||!scanPair){$('digmsg').textContent='ppm 값을 확인하세요.';return}
+ let y=scanPair,x=y.map((_,i)=>l+(r-l)*i/(y.length-1));if(l>r){x.reverse();y.reverse()}
+ files[digI]={x,y,name:digReq.name,image:true,kind:'이미지 근사 추출',calibration:{pts,l,r,page:$('page').value,threshold:$('dark').value}};$('dig').close();invalidate()
+};
+invalidate();
+</script></body></html>
