@@ -1,0 +1,121 @@
+name: Package ShiftLab 1.1 for Windows x64
+on:
+  push:
+    branches: [shiftlab-1.1]
+    paths:
+      - .github/workflows/shiftlab-windows.yml
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.repository == 'munseonjae2-cyber/soacoa' && github.event.head_commit.message == 'Package ShiftLab 1.1 for Windows x64'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: ShiftLab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - name: Install binary build dependencies
+        run: |
+          python -m venv .build
+          .\.build\Scripts\python.exe -m pip install --only-binary=:all: numpy==2.3.5 scipy==1.17.0 Pillow==12.2.0 pypdfium2==5.13.0 pyinstaller==6.22.3
+      - name: Freeze local API, HTML and example spectra
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          from importlib import metadata
+          import shutil, sys
+          dst=Path("notices")
+          dst.mkdir()
+          shutil.copyfile(Path(sys.base_prefix)/"LICENSE.txt", dst/"python.txt")
+          for name in ("numpy", "scipy", "Pillow", "pypdfium2", "pyinstaller"):
+              dist=metadata.distribution(name)
+              for item in dist.files:
+                  if "license" in str(item).lower() or item.name.lower().startswith("copying"):
+                      src=Path(dist.locate_file(item))
+                      if not src.is_file() or ".." in item.parts: continue
+                      out=dst/name/item
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      shutil.copyfile(src,out)
+          '@ | .\.build\Scripts\python.exe -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.build\Scripts\python.exe -m PyInstaller --clean --noconfirm --console --onefile --noupx --name ShiftLab-1.1-Windows-x64 --add-data "index.html:." --add-data "examples:examples" --add-data "notices:notices" --collect-all pypdfium2 --collect-all pypdfium2_raw --hidden-import PIL.PdfImagePlugin --hidden-import PIL.WebPImagePlugin app.py
+      - name: Launch standalone EXE and test basic, overlap and rendering operations
+        shell: pwsh
+        run: |
+          @'
+          import base64, json, os, pathlib, re, subprocess, tempfile, time, urllib.request, io
+          from PIL import Image
+          exe=pathlib.Path('dist/ShiftLab-1.1-Windows-x64.exe').resolve()
+          with tempfile.TemporaryDirectory() as tmp:
+              env={k:v for k,v in os.environ.items() if k.upper() in ("SYSTEMROOT","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","COMSPEC","SYSTEMDRIVE","APPDATA","PUBLIC","PROGRAMDATA")}
+              env["PATH"]=os.path.join(os.environ["SystemRoot"],"System32")
+              log=pathlib.Path(tmp)/"launch.txt"
+              with log.open("wb") as out:
+                  p=subprocess.Popen([str(exe),"--no-open"],cwd=tmp,env=env,stdout=out,stderr=subprocess.STDOUT)
+                  try:
+                      for _ in range(180):
+                          text=log.read_text(errors="replace")
+                          base=re.search(r"http://127[.]0[.]0[.]1:[0-9]+/",text)
+                          if base or p.poll() is not None: break
+                          time.sleep(.5)
+                      assert base,text
+                      url=base.group()
+                      opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                      page=opener.open(url,timeout=30).read().decode()
+                      key=re.search("token='([^']+)'",page)[1]
+                      def post(route,body):
+                          req=urllib.request.Request(url+route,json.dumps(body).encode(),headers={"Content-Type":"application/json","X-Local-Key":key})
+                          return json.load(opener.open(req,timeout=60))
+                      for overlap in (False,True):
+                          b,a=post("example",{"overlap":overlap})
+                          result=post("analyze",{"before":b,"after":a})
+                          assert result["groups"] and any(r["enabled"] for r in result["records"])
+                          if overlap: assert len(result["extras"])==4
+                          print("PASS spectral analysis",overlap,len(result["extras"]))
+                      for fmt in ("PDF","PNG"):
+                          data=io.BytesIO()
+                          Image.new("RGB",(250,150),"white").save(data,fmt)
+                          res=post("render",{"page":1,"data":base64.b64encode(data.getvalue()).decode()})
+                          assert res["url"].startswith("data:image/png;") and res["pages"]==1
+                          print("PASS",fmt)
+                  finally:
+                      if p.poll() is None: subprocess.run(["taskkill","/PID",str(p.pid),"/T","/F"],check=False)
+                      p.wait(timeout=20)
+                      print(log.read_text(errors="replace"))
+          '@ | .\.build\Scripts\python.exe -
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $file = 'ShiftLab-1.1-Windows-x64.exe'
+          $hash = (Get-FileHash "dist/$file" -Algorithm SHA256).Hash.ToLower()
+          "$hash  $file" | Set-Content "dist/$file.sha256" -Encoding ascii
+          Write-Output "$hash  $file"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ShiftLab-1.1-Windows-x64
+          path: ShiftLab/dist/ShiftLab-1.1-Windows-x64.exe*
+          if-no-files-found: error
+          retention-days: 7
+  release:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ShiftLab-1.1-Windows-x64
+      - name: Publish verified EXE for this version only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c ShiftLab-1.1-Windows-x64.exe.sha256
+          gh release create shiftlab-v1.1-win64 ShiftLab-1.1-Windows-x64.exe ShiftLab-1.1-Windows-x64.exe.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title 'ShiftLab 1.1 · Windows x64' --notes 'Windows 10/11 x64용 단일 실행 파일입니다. Python 설치 없이 실행 후 기본 브라우저에서 중첩 예제를 선택하세요. 사용 중에는 실행 창을 유지하고 종료 시 Ctrl+C를 누르세요. 코드 서명은 적용되지 않았습니다.'
