@@ -1,14 +1,14 @@
-name: Package ShiftLab 1.1 for Windows x64
+name: Package ShiftLab 1.2 for Windows x64
 on:
   push:
-    branches: [shiftlab-1.1]
+    branches: [shiftlab-1.2]
     paths:
       - .github/workflows/shiftlab-windows.yml
 permissions:
   contents: read
 jobs:
   package:
-    if: github.repository == 'munseonjae2-cyber/soacoa' && github.event.head_commit.message == 'Package ShiftLab 1.1 for Windows x64'
+    if: github.repository == 'munseonjae2-cyber/soacoa' && github.event.head_commit.message == 'Package ShiftLab 1.2 for Windows x64'
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
@@ -47,14 +47,17 @@ jobs:
                       shutil.copyfile(src,out)
           '@ | .\.build\Scripts\python.exe -
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          .\.build\Scripts\python.exe -m PyInstaller --clean --noconfirm --console --onefile --noupx --name ShiftLab-1.1-Windows-x64 --add-data "index.html:." --add-data "examples:examples" --add-data "notices:notices" --collect-all pypdfium2 --collect-all pypdfium2_raw --hidden-import PIL.PdfImagePlugin --hidden-import PIL.WebPImagePlugin app.py
-      - name: Launch standalone EXE and test basic, overlap and rendering operations
+          .\.build\Scripts\python.exe -m PyInstaller --clean --noconfirm --console --onefile --noupx --name ShiftLab-1.2-Windows-x64 --add-data "index.html:." --add-data "digitizer.js:." --add-data "digitizer.css:." --add-data "examples:examples" --add-data "notices:notices" --collect-all pypdfium2 --collect-all pypdfium2_raw --hidden-import PIL.PdfImagePlugin --hidden-import PIL.WebPImagePlugin app.py
+      - name: Prepare browser tests outside of the frozen application
+        run: |
+          .\.build\Scripts\python.exe -m pip install --only-binary=:all: "playwright>=1.56,<2"
+      - name: Test the EXE, PDF details, multiple masks and overlap analysis on Windows
         shell: pwsh
         run: |
           @'
-          import base64, json, os, pathlib, re, subprocess, tempfile, time, urllib.request, io
+          import base64, json, os, pathlib, re, subprocess, tempfile, time, urllib.request, io, sys
           from PIL import Image
-          exe=pathlib.Path('dist/ShiftLab-1.1-Windows-x64.exe').resolve()
+          exe=pathlib.Path('dist/ShiftLab-1.2-Windows-x64.exe').resolve()
           with tempfile.TemporaryDirectory() as tmp:
               env={k:v for k,v in os.environ.items() if k.upper() in ("SYSTEMROOT","WINDIR","TEMP","TMP","USERPROFILE","LOCALAPPDATA","COMSPEC","SYSTEMDRIVE","APPDATA","PUBLIC","PROGRAMDATA")}
               env["PATH"]=os.path.join(os.environ["SystemRoot"],"System32")
@@ -87,20 +90,21 @@ jobs:
                           res=post("render",{"page":1,"data":base64.b64encode(data.getvalue()).decode()})
                           assert res["url"].startswith("data:image/png;") and res["pages"]==1
                           print("PASS",fmt)
+                      subprocess.run([sys.executable, "-u", "validation/check_pdf.py",url],check=True,timeout=300)
                   finally:
                       if p.poll() is None: subprocess.run(["taskkill","/PID",str(p.pid),"/T","/F"],check=False)
                       p.wait(timeout=20)
                       print(log.read_text(errors="replace"))
           '@ | .\.build\Scripts\python.exe -
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          $file = 'ShiftLab-1.1-Windows-x64.exe'
+          $file = 'ShiftLab-1.2-Windows-x64.exe'
           $hash = (Get-FileHash "dist/$file" -Algorithm SHA256).Hash.ToLower()
           "$hash  $file" | Set-Content "dist/$file.sha256" -Encoding ascii
           Write-Output "$hash  $file"
       - uses: actions/upload-artifact@v4
         with:
-          name: ShiftLab-1.1-Windows-x64
-          path: ShiftLab/dist/ShiftLab-1.1-Windows-x64.exe*
+          name: ShiftLab-1.2-Windows-x64
+          path: ShiftLab/dist/ShiftLab-1.2-Windows-x64.exe*
           if-no-files-found: error
           retention-days: 7
   release:
@@ -112,10 +116,10 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          name: ShiftLab-1.1-Windows-x64
+          name: ShiftLab-1.2-Windows-x64
       - name: Publish verified EXE for this version only
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum -c ShiftLab-1.1-Windows-x64.exe.sha256
-          gh release create shiftlab-v1.1-win64 ShiftLab-1.1-Windows-x64.exe ShiftLab-1.1-Windows-x64.exe.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title 'ShiftLab 1.1 · Windows x64' --notes 'Windows 10/11 x64용 단일 실행 파일입니다. Python 설치 없이 실행 후 기본 브라우저에서 중첩 예제를 선택하세요. 사용 중에는 실행 창을 유지하고 종료 시 Ctrl+C를 누르세요. 코드 서명은 적용되지 않았습니다.'
+          sha256sum -c ShiftLab-1.2-Windows-x64.exe.sha256
+          gh release create shiftlab-v1.2-win64 ShiftLab-1.2-Windows-x64.exe ShiftLab-1.2-Windows-x64.exe.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title 'ShiftLab 1.2 · Windows x64' --notes 'Windows 10/11 x64용 단일 실행 파일입니다. Python 설치 없이 실행한 뒤 PDF를 열어 마우스 휠이나 영역 확대로 확대하세요. 글자 가리기로 여러 사각형을 지정하면 내부 픽셀이 곡선 인식에서 제외됩니다. 가린 실제 피크는 복원되지 않습니다. 사용 중에는 실행 창을 유지하고 종료 시 Ctrl+C를 누르세요. 코드 서명은 적용되지 않았습니다.'
