@@ -62,3 +62,19 @@
 @media(max-height:750px){.controlGroup{padding:10px 12px}.scanhead,.scanfoot{padding:8px 14px}#scanTools,.scanlegend{padding:7px 10px}}
 @media(max-width:980px){.scanbody{grid-template-columns:minmax(0,1fr) 214px}.controlGroup{padding:10px}#scanTip{display:none}}
 @media(max-width:720px){#dig[open]{display:block;height:98dvh;width:98vw}.scanbody{display:block}.scanhead{flex-wrap:wrap;padding:9px;gap:7px}.scanhead #docName{display:none}#cancelScan{margin-left:auto}.scanwork{grid-template-rows:auto minmax(280px,49vh) auto}.scancontrols{border:0;display:grid;grid-template-columns:1fr 1fr}.controlGroup:last-child{grid-column:span 2}.scanfoot{position:sticky;bottom:0;z-index:3;background:#fff;padding:8px 10px}.scanlegend{gap:9px}#dig .modes button{font-size:12px;padding:5px 6px}.modes{gap:1px}.scancontrols .row{flex-wrap:wrap}#dig #digOK{padding:8px 10px}.controlGroup+.controlGroup{border-top:0}.scanhead .pill{display:none}}
+
+.traceGroup{background:#f1f6ff}
+#dig .traceGroup label[for=traceMode]{font-size:14px;font-weight:700;color:var(--ink)}
+#dig .traceGroup .inkOption{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;cursor:pointer;margin-top:9px}
+#dig .traceGroup input{margin:0}
+#dig .traceGroup small{margin-top:4px;line-height:1.45}
+#dig .traceGroup select{color:#204bb2;font-weight:600}
+#dig .traceGroup:has(input:checked) #inkHint{color:#935012}
+@media(min-width:721px) and (max-height:900px){
+ .controlGroup{padding:9px 12px}
+ .stepList{gap:0;margin-bottom:5px}
+ #dig .stepList button{padding:2px 6px}
+ #dig .controlGroup .row+div{margin-top:5px}
+ .controlGroup small{margin-top:3px}
+}
+@media(max-width:720px){.controlGroup:last-child{grid-column:auto}.scancontrols{grid-template-columns:repeat(2,minmax(0,1fr))}}

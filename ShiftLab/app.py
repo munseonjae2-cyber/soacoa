@@ -67,7 +67,7 @@ if __name__=='__main__':
     opts=ap.parse_args()
     srv=ThreadingHTTPServer(('127.0.0.1',opts.port),Handler)
     srv.authority=f'127.0.0.1:{srv.server_port}';url='http://'+srv.authority+'/'
-    print('ShiftLab 1.2  |  Stop: Ctrl+C\n'+url,flush=True)
+    print('ShiftLab 1.3  |  Stop: Ctrl+C\n'+url,flush=True)
     if not opts.no_open: threading.Timer(.4,webbrowser.open,args=(url,)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass

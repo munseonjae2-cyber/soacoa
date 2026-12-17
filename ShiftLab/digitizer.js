@@ -5,7 +5,7 @@ const scanEditor=(()=>{
  const cap=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const norm=(a,b)=>[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[0],b[0]),Math.max(a[1],b[1])];
  let session,s,screen,detail,dragging,space=false,pageBusy=false,renderId=0,traceId=0,renderTimer,traceTimer,frame;
- const empty=()=>({pts:[],masks:[],resolution:8192,threshold:155,l:'10',r:'0',sel:-1,edit:-1,
+ const empty=()=>({pts:[],masks:[],resolution:8192,threshold:155,traceMode:"baseline",grayOnly:false,l:'10',r:'0',sel:-1,edit:-1,
     tool:'point',zoom:1,cx:.5,cy:.5,undo:[],line:null,hint:''});
  const btns=[...dialog.querySelectorAll('[data-tool]')],steps=[...dialog.querySelectorAll('[data-step]')];
  async function decode(r){
@@ -114,6 +114,8 @@ const scanEditor=(()=>{
  }
  function update(){
     if(!s)return;
+    $('traceHint').textContent=s.traceMode==='baseline'?'처음 만난 선의 윗경계까지만 읽고, 그 위의 적분선은 건너뜁니다.':'가장 위에 있는 선을 읽습니다. 적분선과 글자가 있으면 가려 주세요.';
+    $('inkHint').textContent=s.grayOnly?'색이 있는 피크도 제외됩니다. 빨간 추출선을 확인하세요.':'검정 피크와 유색 적분선이 닿을 때 켜세요.';
     const has=s.sel>=0&&!!s.masks[s.sel],n=s.pts.length;
     btns.forEach(el=>el.setAttribute('aria-pressed',el.dataset.tool===s.tool));
     steps.forEach((el,i)=>{el.className=i===s.edit||s.edit<0&&i===n?'next':i<n?'done':'';el.disabled=i>n});
@@ -140,8 +142,8 @@ const scanEditor=(()=>{
     else if(s.tool==='mask')guide('주석을 드래그해 가리세요. 사각형 안쪽은 이동, 모서리는 크기 조절입니다.');
     else if(s.tool==='area')guide('확대할 구간을 사각형으로 드래그하세요.');
     else if(s.tool==='pan')guide('드래그로 이동합니다. 기준점을 수정하려면 오른쪽에서 해당 항목을 선택하세요.');
-    else guide(['① 그래프 왼쪽의 기준선을 클릭하세요.','② 오른쪽 기준선을 클릭하세요.','③ 가장 높은 피크보다 조금 위를 클릭하세요.','빨간 추출선을 확인하고 주석이 섞인 곳을 가려 주세요.'][s.edit>=0?s.edit:n]);
-    $('traceInfo').textContent=s.line?s.line.points.toLocaleString()+'점 추출 · 가림 '+s.masks.length+'개'+(s.line.limited?' · 페이지 크기에 맞게 해상도 조정':'')+(s.line.emptyMasked?' · 가린 열 중 '+s.line.emptyMasked+'곳은 선이 없어 기준선으로 처리':''):(screen.pdf?'PDF 원본에서 직접 추출 · 화면 배율과 무관':'이미지 원본 '+screen.width+' × '+screen.height+' px');
+    else guide(['① 피크 왼쪽의 평평한 스펙트럼 선을 클릭하세요.','② 오른쪽의 평평한 스펙트럼 선을 클릭하세요.','③ 가장 높은 피크보다 조금 위를 클릭하세요.','빨간 추출선을 확인하세요. 적분선이 피크에 닿으면 색상 설정이나 가림 영역을 사용하세요.'][s.edit>=0?s.edit:n]);
+    $('traceInfo').textContent=s.line?s.line.points.toLocaleString()+'점 추출 · '+(s.traceMode==='baseline'?'기준선 ↑':'위쪽 ↓')+(s.grayOnly?' · 무채색':'')+' · 가림 '+s.masks.length+'개'+(s.line.limited?' · 페이지 크기에 맞게 해상도 조정':'')+(s.line.emptyMasked?' · 가린 열 중 '+s.line.emptyMasked+'곳은 선이 없어 기준선으로 처리':''):(screen.pdf?'PDF 원본에서 직접 추출 · 화면 배율과 무관':'이미지 원본 '+screen.width+' × '+screen.height+' px');
     requestDraw();
  }
  function recalc(delay=100){
@@ -151,7 +153,7 @@ const scanEditor=(()=>{
     traceTimer=setTimeout(async()=>{
       if(!s||traceId!==id)return;
       try{
-        const data=await api('scan-trace',{asset:session.asset,page:session.page,pts:s.pts,masks:s.masks,threshold:s.threshold,resolution:s.resolution});
+        const data=await api('scan-trace',{asset:session.asset,page:session.page,pts:s.pts,masks:s.masks,threshold:s.threshold,resolution:s.resolution,traceMode:s.traceMode,grayOnly:s.grayOnly});
         if(!s||traceId!==id)return;
         s.line=data;
       }catch(e){if(!s||traceId!==id)return;s.error=e.message}
@@ -276,6 +278,8 @@ const scanEditor=(()=>{
  window.addEventListener('blur',()=>{space=false;dragging=null;if(s)update()});
  $('shadeLevel').oninput=e=>{$('dark').value=e.target.value;s.threshold=+e.target.value;recalc(220)};
  $('dark').onchange=e=>{s.threshold=cap(Math.round(+e.target.value||155),20,250);$('shadeLevel').value=e.target.value=s.threshold;recalc()};
+ $('traceMode').onchange=e=>{s.traceMode=e.target.value;recalc(0)};
+ $('grayOnly').onchange=e=>{s.grayOnly=e.target.checked;recalc(0)};
  $('quality').onchange=e=>{s.resolution=+e.target.value;recalc()};
  for(const [key,name] of [['l','leftppm'],['r','rightppm']])$(name).oninput=e=>{s[key]=e.target.value;update()};
  function cancelDraw(){
@@ -289,6 +293,7 @@ const scanEditor=(()=>{
     $('pagePicker').hidden=im.pages<2;$('prevPage').disabled=page===1;$('nextPage').disabled=page===im.pages;
     $('docName').textContent=session.req.name;$('scanSide').textContent=names[session.i];
     $('leftppm').value=s.l;$('rightppm').value=s.r;
+    $('traceMode').value=s.traceMode;$('grayOnly').checked=s.grayOnly;
     $('dark').value=$('shadeLevel').value=s.threshold;$('quality').value=s.resolution;
     $('quality').disabled=!screen.pdf;
     if(!screen.pdf){$('quality').add(new Option('원본 이미지 해상도','0'));$('quality').value='0'}
@@ -329,6 +334,7 @@ const scanEditor=(()=>{
     if(l>r){x.reverse();y.reverse()}
     const file={x,y,name:session.req.name,image:true,kind:screen.pdf?'PDF 근사 추출':'이미지 근사 추출',
       calibration:{pts:s.pts,l,r,page:session.page,threshold:s.threshold,masks:s.masks,
+         traceMode:s.line.traceMode,grayOnly:s.line.grayOnly,
          normalized:true,origin:'top-left',resolution:screen.pdf?s.resolution:'native',
          columns:s.line.points,pageHeightPx:s.line.height,emptyMasked:s.line.emptyMasked}};
     for(const page of Object.values(session.states)){page.line=null;page.pending=false;page.edit=-1}
