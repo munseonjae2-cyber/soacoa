@@ -1,12 +1,10 @@
 """Read 1-D spectra. No extraction of archive paths or network access."""
 from io import BytesIO
-import re, zipfile, math, base64, threading
+import re, zipfile
 import numpy as np
 from scipy.optimize import minimize_scalar
-from PIL import Image, ImageOps
 from scipy import ndimage as ndi
 
-lock=threading.Lock()
 def clean(x,y):
     x,y=map(lambda a:np.asarray(a,dtype=float),(x,y))
     if x.ndim!=1 or x.shape!=y.shape or not 80<=x.size<=2000000:
@@ -109,26 +107,3 @@ def read_spectrum(data,name,mode='auto',phase=0):
                 x.append(a); y.append(b)
     x,y=clean(x,y)
     return dict(x=x,y=y,kind=label)
-
-def render(data,page):
-    pages=1
-    if data[:4]==b'%PDF':
-        import pypdfium2 as pdfium
-        with lock:
-            doc=pdfium.PdfDocument(data)
-            try:
-                pages=len(doc)
-                if not 1<=page<=pages: raise ValueError('PDF 페이지 번호를 확인하세요.')
-                p=doc[page-1]
-                sc=min(5,4200/max(p.get_size()))
-                im=p.render(scale=sc).to_pil().copy()
-            finally: doc.close()
-    else:
-        im=Image.open(BytesIO(data))
-        if im.width*im.height>36000000: raise ValueError('이미지가 너무 큽니다.')
-        im=ImageOps.exif_transpose(im)
-    im.thumbnail((4300,4300))
-    bg=Image.new('RGB',im.size,'white')
-    a=im.convert('RGBA'); bg.paste(a,(0,0),a)
-    out=BytesIO(); bg.save(out,format='PNG')
-    return dict(pages=pages,url='data:image/png;base64,'+base64.b64encode(out.getvalue()).decode())

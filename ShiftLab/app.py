@@ -6,7 +6,7 @@ import argparse, base64, json, secrets, threading, webbrowser, sys, traceback
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 import numpy as np
-import engine,formats
+import engine,formats,digitizer
 ROOT=Path(__file__).resolve().parent
 TOKEN=secrets.token_urlsafe(24)
 def serial(o):
@@ -23,9 +23,10 @@ def operation(path,p):
         cfg=dict(p.get('config',{}))
         cfg['image']=bool(p.get('image') or any(p[k].get('image') for k in ('before','after')))
         return engine.analyze(*args,cfg)
-    if path in ('read','render'):
+    if path in ('render','scan-open','scan-trace','scan-close'):
+        return digitizer.handle(path,p)
+    if path=='read':
         data=base64.b64decode(p['data'],validate=True)
-        if path=='render': return formats.render(data,int(p.get('page',1)))
         return formats.read_spectrum(data,p['name'],p.get('mode','auto'),float(p.get('phase',0)))
     raise ValueError("지원하지 않는 요청")
 class Handler(BaseHTTPRequestHandler):
@@ -38,8 +39,11 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'none'")
         self.send_header('Content-Length',str(len(b))); self.end_headers(); self.wfile.write(b)
     def do_GET(self):
-        if self.headers.get('Host')!=self.server.authority or self.path!='/':
+        if self.headers.get('Host')!=self.server.authority or self.path not in ('/','/digitizer.js','/digitizer.css'):
             self.send(404,b'{}'); return
+        if self.path!='/':
+            mime='text/javascript' if self.path.endswith('.js') else 'text/css'
+            self.send(200,(ROOT/self.path[1:]).read_bytes(),mime+'; charset=utf-8');return
         s=(ROOT/'index.html').read_text('utf-8').replace('__SESSION__',TOKEN)
         self.send(200,s.encode(),'text/html; charset=utf-8')
     def do_POST(self):
@@ -63,7 +67,7 @@ if __name__=='__main__':
     opts=ap.parse_args()
     srv=ThreadingHTTPServer(('127.0.0.1',opts.port),Handler)
     srv.authority=f'127.0.0.1:{srv.server_port}';url='http://'+srv.authority+'/'
-    print('ShiftLab 1.1  |  Stop: Ctrl+C\n'+url,flush=True)
+    print('ShiftLab 1.2  |  Stop: Ctrl+C\n'+url,flush=True)
     if not opts.no_open: threading.Timer(.4,webbrowser.open,args=(url,)).start()
     try: srv.serve_forever()
     except KeyboardInterrupt: pass
